@@ -4,7 +4,20 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Check, MessageCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  MessageCircle,
+  Ruler,
+  Scissors,
+  ShieldCheck,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { PitaaraBagVisual } from "@/components/boutique/PitaaraBagVisual";
 import { useBoutiqueBag } from "@/components/shop/BoutiqueBagContext";
 import { formatInr } from "@/lib/utils/format";
@@ -12,7 +25,7 @@ import {
   buildProductEnquiryMessage,
   buildWhatsAppUrl,
 } from "@/lib/utils/whatsapp";
-import type { Product } from "@/types/boutique";
+import type { AvailabilityStatus, Product } from "@/types/boutique";
 
 const CATEGORY_HANGER_MAP: Record<string, string> = {
   "cat-bridal": "/images/studio/piece-wine-skirt-v2.jpg",
@@ -27,11 +40,43 @@ const CATEGORY_HANGER_MAP: Record<string, string> = {
   "cat-jackets": "/images/studio/piece-emerald-blouse.jpg",
 };
 
+const AVAILABILITY_BADGE: Record<AvailabilityStatus, string> = {
+  in_stock: "Ready to Ship • Dispatches in 48 hrs",
+  made_to_order: "Made to Order • 2–3 Weeks Tailoring",
+  low_stock: "Limited Edition • Few Pieces Left",
+  sold_out: "Archive Piece • Enquire for Re-creation",
+};
+
+const SIZE_CHART = [
+  { size: "XS", bust: '32"', waist: '26"', hip: '35"' },
+  { size: "S", bust: '34"', waist: '28"', hip: '37"' },
+  { size: "M", bust: '36"', waist: '30"', hip: '39"' },
+  { size: "L", bust: '38"', waist: '32"', hip: '41"' },
+  { size: "XL", bust: '40"', waist: '34"', hip: '43"' },
+];
+
 export function ProductShowcaseStage({ product }: { product: Product }) {
-  const [showAlternate, setShowAlternate] = useState(false);
+  const primaryImg = product.images[0]?.url ?? "/images/bridal-lehenga-1.jpg";
+  const alternateImg = product.images[1]?.url ?? primaryImg;
+  const hangerPieceImg =
+    CATEGORY_HANGER_MAP[product.categoryId] ??
+    "/images/studio/piece-wine-skirt-v2.jpg";
+
+  const gallerySlides = [
+    { id: "front", label: "Front Look", src: primaryImg, isHanger: false },
+    ...(alternateImg !== primaryImg
+      ? [{ id: "back", label: "Alternate View", src: alternateImg, isHanger: false }]
+      : []),
+    { id: "hanger", label: "On Hanger", src: hangerPieceImg, isHanger: true },
+  ];
+
+  const [activeSlide, setActiveSlide] = useState(0);
   const [selectedSize, setSelectedSize] = useState(
     product.sizes[0] ?? "Custom Fit"
   );
+  const [saved, setSaved] = useState(false);
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const [openAccordion, setOpenAccordion] = useState<string | null>("craft");
   const [bagVisible, setBagVisible] = useState(false);
   const [bagPulseKey, setBagPulseKey] = useState(0);
   const [flying, setFlying] = useState<{
@@ -57,15 +102,14 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
     };
   }, []);
 
-  const primaryImg = product.images[0]?.url ?? "/images/bridal-lehenga-1.jpg";
-  const alternateImg = product.images[1]?.url ?? primaryImg;
-  const activeImg = showAlternate ? alternateImg : primaryImg;
-  const hangerPieceImg =
-    CATEGORY_HANGER_MAP[product.categoryId] ??
-    "/images/studio/piece-wine-skirt-v2.jpg";
-
+  const currentSlide = gallerySlides[activeSlide] ?? gallerySlides[0];
   const priceFormatted = formatInr(product.priceInr);
   const added = hasItem(product.id);
+
+  const nextSlide = () =>
+    setActiveSlide((prev) => (prev + 1) % gallerySlides.length);
+  const prevSlide = () =>
+    setActiveSlide((prev) => (prev - 1 + gallerySlides.length) % gallerySlides.length);
 
   const handleAddToBag = () => {
     addItem({
@@ -110,13 +154,30 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
 
   return (
     <section className="mx-auto max-w-[1440px] px-4 pt-3 pb-8 sm:px-6 lg:px-8">
-      <div className="mb-3">
+      {/* Clean Breadcrumb Bar */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[11px] uppercase tracking-[0.15em] text-[var(--text-umber)]">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Link href="/" className="hover:text-[var(--accent-burgundy)]">
+            Home
+          </Link>
+          <span>/</span>
+          <Link
+            href={`/shop?category=${product.categoryId.replace("cat-", "")}`}
+            className="hover:text-[var(--accent-burgundy)]"
+          >
+            {product.categoryName}
+          </Link>
+          <span className="hidden sm:inline">/</span>
+          <span className="hidden text-[var(--text-espresso)] sm:inline">
+            {product.name}
+          </span>
+        </div>
         <Link
           href={`/shop?category=${product.categoryId.replace("cat-", "")}`}
-          className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] text-[var(--text-umber)] hover:text-[var(--accent-burgundy)]"
+          className="inline-flex items-center gap-1 text-[var(--text-umber)] hover:text-[var(--accent-burgundy)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to {product.categoryName}
+          Back
         </Link>
       </div>
 
@@ -151,156 +212,430 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
           )}
         </AnimatePresence>
 
-        {/* LEFT: Exact Selected Product Model View (Click to toggle alternate angle) */}
-        <div className="relative flex min-h-[380px] w-full min-w-0 items-center justify-center bg-[#FFFFFF] px-4 py-6 sm:min-h-[540px] lg:col-span-6">
-          <button
-            type="button"
-            onClick={() => setShowAlternate((prev) => !prev)}
-            aria-label="Toggle alternate view"
-            className="relative z-10 h-[400px] w-[290px] cursor-pointer focus:outline-none sm:h-[490px] sm:w-[360px]"
-          >
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeImg}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="relative h-full w-full"
+        {/* LEFT: Editorial Gallery with Thumbnail Strip + Arrow Controls */}
+        <div className="relative flex w-full min-w-0 flex-col bg-[#FFFFFF] p-4 sm:flex-row sm:gap-4 sm:p-6 lg:col-span-6">
+          {/* Desktop Vertical Thumbnails */}
+          <div className="hidden shrink-0 flex-col gap-2.5 sm:flex sm:w-18">
+            {gallerySlides.map((slide, idx) => (
+              <button
+                key={slide.id}
+                type="button"
+                onClick={() => setActiveSlide(idx)}
+                aria-label={slide.label}
+                className={`relative aspect-[3/4] w-full overflow-hidden rounded-xl border bg-[#FAF7F2] transition-all ${
+                  idx === activeSlide
+                    ? "border-[#241A15] ring-2 ring-[#241A15]/15"
+                    : "border-[var(--border-hairline)] opacity-65 hover:opacity-100"
+                }`}
               >
                 <Image
-                  src={activeImg}
-                  alt={product.name}
+                  src={slide.src}
+                  alt={slide.label}
                   fill
-                  priority
-                  sizes="360px"
-                  className="object-contain object-bottom mix-blend-multiply brightness-[1.06] contrast-[1.03]"
+                  sizes="72px"
+                  className={
+                    slide.isHanger
+                      ? "object-contain p-1 mix-blend-multiply brightness-[1.08]"
+                      : "object-cover object-top"
+                  }
                 />
-              </motion.div>
-            </AnimatePresence>
-          </button>
+              </button>
+            ))}
+          </div>
 
-          {/* Temporary Rising PITAARA Bag */}
-          <div
-            ref={bagAnchorRef}
-            className="pointer-events-none absolute bottom-3 right-3 z-30 h-44 w-44 sm:right-6"
-          >
-            <AnimatePresence>
-              {bagVisible && (
-                <div className="pointer-events-auto">
-                  <PitaaraBagVisual
-                    itemCount={items.length}
-                    lastAddedName={product.name}
-                    pulseKey={bagPulseKey}
-                    onClick={() => setIsOpen(true)}
+          {/* Main Large Portrait Stage */}
+          <div className="relative flex-1 overflow-hidden rounded-2xl bg-[#FAF7F2]/55">
+            <div className="relative h-[410px] w-full sm:h-[560px]">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentSlide.id}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="relative h-full w-full"
+                >
+                  <Image
+                    src={currentSlide.src}
+                    alt={`${product.name} — ${currentSlide.label}`}
+                    fill
+                    priority
+                    sizes="(max-width: 640px) 100vw, 520px"
+                    className={
+                      currentSlide.isHanger
+                        ? "object-contain p-6 mix-blend-multiply brightness-[1.08] contrast-[1.04]"
+                        : "object-contain object-bottom mix-blend-multiply brightness-[1.04] contrast-[1.02]"
+                    }
                   />
-                </div>
+                </motion.div>
+              </AnimatePresence>
+
+              {/* Left / Right Gallery Arrows */}
+              {gallerySlides.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={prevSlide}
+                    aria-label="Previous angle"
+                    className="absolute left-3 top-1/2 z-20 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#FFFFFF]/90 text-[#241A15] shadow-sm backdrop-blur-xs transition-transform hover:scale-105"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={nextSlide}
+                    aria-label="Next angle"
+                    className="absolute right-3 top-1/2 z-20 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#FFFFFF]/90 text-[#241A15] shadow-sm backdrop-blur-xs transition-transform hover:scale-105"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </>
               )}
-            </AnimatePresence>
+
+              {/* Subtle View Pill */}
+              <span className="pointer-events-none absolute bottom-3 left-3 z-20 rounded-full bg-[#FFFFFF]/90 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--text-espresso)] shadow-xs">
+                {currentSlide.label}
+              </span>
+            </div>
+
+            {/* Temporary Rising PITAARA Bag */}
+            <div
+              ref={bagAnchorRef}
+              className="pointer-events-none absolute bottom-3 right-3 z-30 h-44 w-44"
+            >
+              <AnimatePresence>
+                {bagVisible && (
+                  <div className="pointer-events-auto">
+                    <PitaaraBagVisual
+                      itemCount={items.length}
+                      lastAddedName={product.name}
+                      pulseKey={bagPulseKey}
+                      onClick={() => setIsOpen(true)}
+                    />
+                  </div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* Mobile Horizontal Thumbnails */}
+          <div className="mt-3 flex justify-center gap-2.5 sm:hidden">
+            {gallerySlides.map((slide, idx) => (
+              <button
+                key={slide.id}
+                type="button"
+                onClick={() => setActiveSlide(idx)}
+                aria-label={slide.label}
+                className={`relative h-14 w-12 overflow-hidden rounded-lg border bg-[#FAF7F2] transition-all ${
+                  idx === activeSlide
+                    ? "border-[#241A15] ring-2 ring-[#241A15]/20"
+                    : "border-[var(--border-hairline)] opacity-65"
+                }`}
+              >
+                <Image
+                  src={slide.src}
+                  alt={slide.label}
+                  fill
+                  sizes="48px"
+                  className={
+                    slide.isHanger
+                      ? "object-contain p-0.5 mix-blend-multiply"
+                      : "object-cover object-top"
+                  }
+                />
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* RIGHT: Exact Product Details, Hanger Piece, Sizes & Actions */}
+        {/* RIGHT: High-Conversion Product Details, Size Guide & Trust Psychology */}
         <div className="flex w-full min-w-0 flex-col justify-between bg-[#FFFFFF] p-5 sm:p-8 lg:col-span-6">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-              <div>
-                <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--accent-gold)]">
-                  {product.categoryName}
-                </p>
-                <h1 className="mt-1 font-editorial text-3xl text-[var(--text-espresso)] sm:text-4xl">
-                  {product.name}
-                </h1>
+          <div className="min-w-0 space-y-5">
+            {/* Title + Wishlist Heart */}
+            <div>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--accent-gold)]">
+                    {product.categoryName}
+                  </p>
+                  <h1 className="mt-1 font-editorial text-2xl leading-tight text-[var(--text-espresso)] sm:text-4xl">
+                    {product.name}
+                  </h1>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSaved((prev) => !prev)}
+                  aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[#FAF7F2] text-[var(--text-espresso)] transition-colors hover:border-[#241A15]"
+                >
+                  <Heart
+                    className={`h-4 w-4 ${
+                      saved
+                        ? "fill-[var(--accent-burgundy)] text-[var(--accent-burgundy)]"
+                        : ""
+                    }`}
+                  />
+                </button>
               </div>
-              <p className="text-xl font-semibold text-[var(--text-espresso)]">
-                {priceFormatted}
+
+              <div className="mt-2.5 flex flex-wrap items-baseline gap-3">
+                <p className="text-2xl font-semibold text-[var(--text-espresso)]">
+                  {priceFormatted}
+                </p>
+                <span className="text-xs text-[var(--text-muted)]">
+                  Inclusive of all taxes
+                </span>
+              </div>
+
+              <p className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--accent-burgundy)]">
+                {AVAILABILITY_BADGE[product.availability]}
               </p>
             </div>
 
-            {/* Rail Bar + Hanger Preview of the Piece */}
-            <div className="relative mt-3 pt-1">
-              <div className="pointer-events-none absolute left-0 right-0 top-[14px] z-20 h-[2px] bg-[#241A15]/45" />
-              <div className="grid items-center gap-6 sm:grid-cols-12">
+            {/* Compact Hanger Rail Preview Card */}
+            <div className="relative rounded-2xl border border-[var(--border-hairline)]/70 bg-[#FAF7F2]/60 p-3.5">
+              <div className="flex items-center gap-4">
                 <div
                   ref={pieceRef}
-                  className="relative aspect-[3/4] w-44 justify-self-center overflow-hidden sm:col-span-5"
+                  className="relative aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-xl bg-[#FFFFFF]"
                 >
+                  <div className="pointer-events-none absolute left-0 right-0 top-[10px] z-10 h-[1.5px] bg-[#241A15]/40" />
                   <Image
                     src={hangerPieceImg}
-                    alt={`${product.name} hanger view`}
+                    alt={`${product.name} on hanger`}
                     fill
-                    sizes="180px"
-                    className="object-contain object-top mix-blend-multiply brightness-[1.09] contrast-[1.05] -translate-y-1"
+                    sizes="80px"
+                    className="object-contain object-top mix-blend-multiply brightness-[1.09] contrast-[1.05]"
                   />
                 </div>
-
-                <div className="space-y-4 sm:col-span-7">
-                  <p className="text-sm leading-relaxed text-[var(--text-umber)]">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--accent-gold)]">
+                    Atelier Piece Preview
+                  </p>
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--text-umber)]">
                     {product.description}
                   </p>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    {product.fabricAndCraft}
-                  </p>
-
-                  <div>
-                    <p className="mb-2 text-[11px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                      Select Size
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {product.sizes.map((sz) => (
-                        <button
-                          key={sz}
-                          type="button"
-                          onClick={() => setSelectedSize(sz)}
-                          className={`rounded-full border px-3.5 py-1.5 text-xs transition-colors ${
-                            selectedSize === sz
-                              ? "border-[#241A15] bg-[#241A15] text-[#FAF7F2]"
-                              : "border-[var(--border-hairline)] bg-[#FFFFFF] text-[var(--text-umber)]"
-                          }`}
-                        >
-                          {sz}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div className="mt-6 flex flex-col gap-3 rounded-2xl bg-[#241A15] p-4 sm:flex-row sm:items-center sm:justify-between">
-            <button
-              type="button"
-              onClick={handleAddToBag}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#FAF7F2] px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-[#241A15] hover:bg-[#EAE1D3]"
-            >
-              {added ? (
-                <>
-                  <Check className="h-3.5 w-3.5" /> Added to Bag
-                </>
-              ) : (
-                "Add to Bag"
-              )}
-            </button>
+            {/* Size Selector + Size Guide Trigger */}
+            <div>
+              <div className="mb-2.5 flex items-center justify-between">
+                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-espresso)]">
+                  Size:{" "}
+                  <span className="text-[var(--accent-burgundy)]">
+                    {selectedSize}
+                  </span>
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSizeGuideOpen(true)}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-umber)] underline underline-offset-4 hover:text-[var(--accent-burgundy)]"
+                >
+                  <Ruler className="h-3.5 w-3.5" />
+                  Size Guide
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {product.sizes.map((sz) => (
+                  <button
+                    key={sz}
+                    type="button"
+                    onClick={() => setSelectedSize(sz)}
+                    className={`min-w-[46px] rounded-full border px-4 py-2 text-xs font-medium transition-colors ${
+                      selectedSize === sz
+                        ? "border-[#241A15] bg-[#241A15] text-[#FAF7F2]"
+                        : "border-[var(--border-hairline)] bg-[#FFFFFF] text-[var(--text-umber)] hover:border-[#241A15]"
+                    }`}
+                  >
+                    {sz}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-            <a
-              href={buildWhatsAppUrl(
-                buildProductEnquiryMessage({
-                  productName: product.name,
-                  priceFormatted,
-                  selectedSize,
-                })
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[var(--accent-burgundy)] px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-[#FAF7F2] hover:bg-[#742533]"
-            >
-              <MessageCircle className="h-3.5 w-3.5" />
-              Enquire on WhatsApp
-            </a>
+            {/* Stacked High-Contrast Luxury CTAs */}
+            <div className="space-y-2.5 pt-1">
+              <button
+                type="button"
+                onClick={handleAddToBag}
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-[#241A15] bg-[#FFFFFF] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#241A15] transition-colors hover:bg-[#FAF7F2]"
+              >
+                {added ? (
+                  <>
+                    <Check className="h-4 w-4" /> Added to Bag
+                  </>
+                ) : (
+                  "Add to Bag"
+                )}
+              </button>
+
+              <a
+                href={buildWhatsAppUrl(
+                  buildProductEnquiryMessage({
+                    productName: product.name,
+                    priceFormatted,
+                    selectedSize,
+                  })
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#241A15] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#FAF7F2] transition-colors hover:bg-[var(--accent-burgundy)]"
+              >
+                <MessageCircle className="h-4 w-4" />
+                Enquire / Book Video Styling
+              </a>
+            </div>
+
+            {/* 4-Icon Trust Strip (Conversion Psychology) */}
+            <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[var(--border-hairline)]/70 bg-[#FAF7F2]/50 p-3.5 sm:grid-cols-4">
+              <div className="flex flex-col items-center text-center">
+                <Scissors className="h-4 w-4 text-[var(--accent-burgundy)]" strokeWidth={1.6} />
+                <span className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.1em] text-[var(--text-espresso)]">
+                  Custom Tailored
+                </span>
+              </div>
+              <div className="flex flex-col items-center text-center">
+                <Sparkles className="h-4 w-4 text-[var(--accent-burgundy)]" strokeWidth={1.6} />
+                <span className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.1em] text-[var(--text-espresso)]">
+                  Handcrafted Zari
+                </span>
+              </div>
+              <div className="flex flex-col items-center text-center">
+                <MessageCircle className="h-4 w-4 text-[var(--accent-burgundy)]" strokeWidth={1.6} />
+                <span className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.1em] text-[var(--text-espresso)]">
+                  1-on-1 Styling
+                </span>
+              </div>
+              <div className="flex flex-col items-center text-center">
+                <ShieldCheck className="h-4 w-4 text-[var(--accent-burgundy)]" strokeWidth={1.6} />
+                <span className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.1em] text-[var(--text-espresso)]">
+                  Insured Delivery
+                </span>
+              </div>
+            </div>
+
+            {/* Clean Collapsible Craft & Delivery Details */}
+            <div className="divide-y divide-[var(--border-hairline)]/70 border-t border-[var(--border-hairline)]/70">
+              {[
+                {
+                  id: "craft",
+                  title: "Fabric & Craftsmanship",
+                  body: product.fabricAndCraft,
+                },
+                {
+                  id: "shipping",
+                  title: "Tailoring & Delivery Timeline",
+                  body: "Complimentary custom-fit measurements via WhatsApp after order confirmation. Ready-to-ship pieces dispatch in 48 hours; bespoke pieces take 2–3 weeks with insured pan-India & worldwide shipping.",
+                },
+                {
+                  id: "care",
+                  title: "Garment Care",
+                  body: "Strict dry clean only. Store wrapped in the complimentary PITAARA muslin garment bag away from direct moisture.",
+                },
+              ].map((item) => {
+                const isOpen = openAccordion === item.id;
+                return (
+                  <div key={item.id} className="py-3">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenAccordion(isOpen ? null : item.id)
+                      }
+                      className="flex w-full items-center justify-between text-left text-xs font-medium uppercase tracking-[0.14em] text-[var(--text-espresso)]"
+                    >
+                      {item.title}
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <p className="mt-2 text-xs leading-relaxed text-[var(--text-umber)]">
+                        {item.body}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Size Guide Modal */}
+      <AnimatePresence>
+        {sizeGuideOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
+            onClick={() => setSizeGuideOpen(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.96, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.96, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-3xl bg-[#FAF7F2] p-6 shadow-xl"
+            >
+              <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+                <div>
+                  <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--accent-gold)]">
+                    PITAARA Atelier
+                  </p>
+                  <h3 className="font-editorial text-2xl text-[var(--text-espresso)]">
+                    Size & Fit Guide
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSizeGuideOpen(false)}
+                  aria-label="Close size guide"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#FFFFFF] text-[var(--text-espresso)]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="mt-4 overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[#FFFFFF]">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-[#FAF7F2] text-[10px] uppercase tracking-[0.14em] text-[var(--text-umber)]">
+                    <tr>
+                      <th className="px-4 py-2.5">Size</th>
+                      <th className="px-4 py-2.5">Bust</th>
+                      <th className="px-4 py-2.5">Waist</th>
+                      <th className="px-4 py-2.5">Hip</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border-hairline)]/60 text-[var(--text-espresso)]">
+                    {SIZE_CHART.map((row) => (
+                      <tr key={row.size}>
+                        <td className="px-4 py-2.5 font-semibold">{row.size}</td>
+                        <td className="px-4 py-2.5">{row.bust}</td>
+                        <td className="px-4 py-2.5">{row.waist}</td>
+                        <td className="px-4 py-2.5">{row.hip}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <p className="mt-4 text-xs leading-relaxed text-[var(--text-umber)]">
+                Need a made-to-measure fit? Select{" "}
+                <span className="font-semibold text-[var(--text-espresso)]">
+                  Custom Fit
+                </span>{" "}
+                and Preet&apos;s atelier team will collect your exact bust,
+                waist, and blouse/lehenga length over WhatsApp.
+              </p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

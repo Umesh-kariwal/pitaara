@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, MessageCircle, Scissors, ShieldCheck, Sparkles } from "lucide-react";
 import { AtelierRail } from "@/components/boutique/AtelierRail";
 import { ShopTheLookStage } from "@/components/boutique/ShopTheLookStage";
 import { ProductCard } from "@/components/ui/ProductCard";
@@ -25,7 +25,7 @@ export default async function HomePage() {
     <div className="bg-[var(--bg-ivory)] pb-14">
       {/* 1. 10-CATEGORY VISUAL STORY STRIP */}
       <section className="mx-auto max-w-[1440px] px-4 pt-3 pb-1 sm:px-6 lg:px-8">
-        <div className="flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:justify-center lg:gap-6">
           {categories.map((cat) => (
             <Link
               key={cat.id}
@@ -51,6 +51,64 @@ export default async function HomePage() {
 
       {/* 2. INTERACTIVE SHOP-THE-LOOK STAGE (MANTO-Inspired Ensemble Builder) */}
       <ShopTheLookStage />
+
+      {/* 2.5 ATELIER TRUST PILLARS */}
+      <section className="mx-auto max-w-[1440px] px-4 pb-6 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[var(--border-hairline)]/70 bg-[#FFFFFF] px-4 py-4 sm:grid-cols-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FAF7F2] text-[var(--accent-burgundy)]">
+              <Scissors className="h-4 w-4" strokeWidth={1.6} />
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-espresso)]">
+                Custom Tailored
+              </p>
+              <p className="text-[11px] text-[var(--text-muted)]">
+                Made to your exact fit
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FAF7F2] text-[var(--accent-burgundy)]">
+              <Sparkles className="h-4 w-4" strokeWidth={1.6} />
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-espresso)]">
+                Pure Karigari
+              </p>
+              <p className="text-[11px] text-[var(--text-muted)]">
+                Handloom silks & zari
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FAF7F2] text-[var(--accent-burgundy)]">
+              <MessageCircle className="h-4 w-4" strokeWidth={1.6} />
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-espresso)]">
+                Video Styling
+              </p>
+              <p className="text-[11px] text-[var(--text-muted)]">
+                1-on-1 with Preet
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FAF7F2] text-[var(--accent-burgundy)]">
+              <ShieldCheck className="h-4 w-4" strokeWidth={1.6} />
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-espresso)]">
+                Insured Delivery
+              </p>
+              <p className="text-[11px] text-[var(--text-muted)]">
+                India & worldwide
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* 3. INTERACTIVE BOUTIQUE RAIL WITH WOODEN HANGERS */}
       <AtelierRail products={products} categories={categories} />
