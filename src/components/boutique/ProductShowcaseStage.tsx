@@ -27,6 +27,19 @@ import {
 } from "@/lib/utils/whatsapp";
 import type { AvailabilityStatus, Product } from "@/types/boutique";
 
+const COVER_TO_HANGER_MAP: Record<string, string> = {
+  "/images/studio/model-lehenga-front.jpg": "/images/studio/piece-wine-skirt-v2.jpg",
+  "/images/bridal-lehenga-1.jpg": "/images/studio/piece-wine-skirt-v2.jpg",
+  "/images/studio/model-saree-front.jpg": "/images/studio/piece-rose-saree.jpg",
+  "/images/rose-organza-1.jpg": "/images/studio/piece-rose-saree.jpg",
+  "/images/studio/model-emerald-front.jpg": "/images/studio/piece-emerald-saree.jpg",
+  "/images/saree-banarasi-1.jpg": "/images/studio/piece-emerald-saree.jpg",
+  "/images/studio/model-ivory-front.jpg": "/images/studio/piece-ivory-anarkali.jpg",
+  "/images/ivory-anarkali-1.jpg": "/images/studio/piece-ivory-anarkali.jpg",
+  "/images/studio/model-sage-front.jpg": "/images/studio/piece-sage-kurti.jpg",
+  "/images/emerald-sharara-1.jpg": "/images/studio/piece-sage-kurti.jpg",
+};
+
 const CATEGORY_HANGER_MAP: Record<string, string> = {
   "cat-bridal": "/images/studio/piece-wine-skirt-v2.jpg",
   "cat-festive": "/images/studio/piece-wine-choli-v2.jpg",
@@ -59,13 +72,14 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
   const primaryImg = product.images[0]?.url ?? "/images/bridal-lehenga-1.jpg";
   const alternateImg = product.images[1]?.url ?? primaryImg;
   const hangerPieceImg =
+    COVER_TO_HANGER_MAP[primaryImg] ??
     CATEGORY_HANGER_MAP[product.categoryId] ??
     "/images/studio/piece-wine-skirt-v2.jpg";
 
   const gallerySlides = [
     { id: "front", label: "Front Look", src: primaryImg, isHanger: false },
     ...(alternateImg !== primaryImg
-      ? [{ id: "back", label: "Alternate View", src: alternateImg, isHanger: false }]
+      ? [{ id: "back", label: "Back View", src: alternateImg, isHanger: false }]
       : []),
     { id: "hanger", label: "On Hanger", src: hangerPieceImg, isHanger: true },
   ];
@@ -244,8 +258,8 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
           </div>
 
           {/* Main Large Portrait Stage */}
-          <div className="relative flex-1 overflow-hidden rounded-2xl bg-[#FAF7F2]/55">
-            <div className="relative h-[410px] w-full sm:h-[560px]">
+          <div className="relative flex-1 overflow-hidden rounded-2xl bg-[#FFFFFF]">
+            <div ref={pieceRef} className="relative h-[410px] w-full sm:h-[560px]">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentSlide.id}
@@ -392,32 +406,10 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
               </p>
             </div>
 
-            {/* Compact Hanger Rail Preview Card */}
-            <div className="relative rounded-2xl border border-[var(--border-hairline)]/70 bg-[#FAF7F2]/60 p-3.5">
-              <div className="flex items-center gap-4">
-                <div
-                  ref={pieceRef}
-                  className="relative aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-xl bg-[#FFFFFF]"
-                >
-                  <div className="pointer-events-none absolute left-0 right-0 top-[10px] z-10 h-[1.5px] bg-[#241A15]/40" />
-                  <Image
-                    src={hangerPieceImg}
-                    alt={`${product.name} on hanger`}
-                    fill
-                    sizes="80px"
-                    className="object-contain object-top mix-blend-multiply brightness-[1.09] contrast-[1.05]"
-                  />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--accent-gold)]">
-                    Atelier Piece Preview
-                  </p>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--text-umber)]">
-                    {product.description}
-                  </p>
-                </div>
-              </div>
-            </div>
+            {/* Clean Editorial Description (Full text, zero truncation) */}
+            <p className="text-sm leading-relaxed text-[var(--text-umber)]">
+              {product.description}
+            </p>
 
             {/* Size Selector + Size Guide Trigger */}
             <div>

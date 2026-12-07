@@ -476,6 +476,16 @@ const CATEGORY_IMAGE_POOLS: Record<string, string[]> = {
   ],
 };
 
+const STUDIO_BACK_PAIR: Record<string, string> = {
+  "/images/studio/model-lehenga-front.jpg":
+    "/images/studio/model-lehenga-back-v2.jpg",
+  "/images/studio/model-saree-front.jpg": "/images/studio/model-saree-back.jpg",
+  "/images/studio/model-emerald-front.jpg":
+    "/images/studio/model-emerald-back.jpg",
+  "/images/studio/model-ivory-front.jpg": "/images/studio/model-ivory-back.jpg",
+  "/images/studio/model-sage-front.jpg": "/images/studio/model-sage-back.jpg",
+};
+
 function buildCatalogProducts(): Product[] {
   const list: Product[] = [];
   let counter = 1;
@@ -498,7 +508,28 @@ function buildCatalogProducts(): Product[] {
       ] as const;
       const availability = availabilityOptions[idx % 3];
       const coverImage = pool[idx % pool.length];
-      const hoverImage = pool[(idx + 1) % pool.length];
+      const matchingBackImage = STUDIO_BACK_PAIR[coverImage];
+
+      const productImages = [
+        {
+          id: `img-${counter}-a`,
+          url: coverImage,
+          alt: `${name} front look`,
+          isCover: true,
+          order: 1,
+        },
+        ...(matchingBackImage
+          ? [
+              {
+                id: `img-${counter}-b`,
+                url: matchingBackImage,
+                alt: `${name} back view`,
+                isCover: false,
+                order: 2,
+              },
+            ]
+          : []),
+      ];
 
       list.push({
         id: `prod-${counter}`,
@@ -524,22 +555,7 @@ function buildCatalogProducts(): Product[] {
         isNewArrival: idx % 3 === 0,
         isBestseller: idx % 4 === 1,
         isDesignerSelection: idx === 0,
-        images: [
-          {
-            id: `img-${counter}-a`,
-            url: coverImage,
-            alt: `${name} lookbook view`,
-            isCover: true,
-            order: 1,
-          },
-          {
-            id: `img-${counter}-b`,
-            url: hoverImage,
-            alt: `${name} craftsmanship detail`,
-            isCover: false,
-            order: 2,
-          },
-        ],
+        images: productImages,
         createdAt: new Date(
           Date.UTC(2026, 9, 1 + (counter % 28), 10, 0, 0)
         ).toISOString(),
