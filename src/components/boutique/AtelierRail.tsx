@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -104,10 +104,39 @@ export function AtelierRail({
   initialCategory = "all",
 }: AtelierRailProps) {
   const railRef = useRef<HTMLDivElement | null>(null);
+  const lastScrollLeft = useRef(0);
+  const swayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const [activeCategory, setActiveCategory] = useState<string>(initialCategory);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [selectedSize, setSelectedSize] = useState<string>("M");
+  const [swayDeg, setSwayDeg] = useState(0);
   const { addItem, hasItem, setIsOpen } = useBoutiqueBag();
+
+  useEffect(() => {
+    return () => {
+      if (swayTimerRef.current) clearTimeout(swayTimerRef.current);
+    };
+  }, []);
+
+  const handleRailScroll = () => {
+    const el = railRef.current;
+    if (!el) return;
+    const current = el.scrollLeft;
+    const delta = current - lastScrollLeft.current;
+    lastScrollLeft.current = current;
+
+    if (Math.abs(delta) > 1) {
+      // Opposite inertia tilt: scrolling right swings garments gently left, then settles back to 0deg
+      const clamped = Math.max(-6, Math.min(6, -delta * 0.35));
+      setSwayDeg(clamped);
+    }
+
+    if (swayTimerRef.current) clearTimeout(swayTimerRef.current);
+    swayTimerRef.current = setTimeout(() => {
+      setSwayDeg(0);
+    }, 110);
+  };
 
   const railProducts = useMemo(() => {
     const base =
@@ -317,9 +346,9 @@ export function AtelierRail({
               </div>
             </motion.div>
           ) : (
-            /* THE HORIZONTAL RAIL WITH CATEGORY-SPECIFIC HANGERS */
+            /* THE HORIZONTAL RAIL WITH WIND-SWAY HANGERS */
             <div className="relative pt-1">
-              <div className="pointer-events-none absolute left-0 right-0 top-[18px] z-20 h-[2px] bg-[#241A15]/40" />
+              <div className="pointer-events-none absolute left-0 right-0 top-[21px] z-20 h-[2px] bg-[#241A15]/45" />
 
               <button
                 type="button"
@@ -340,6 +369,7 @@ export function AtelierRail({
 
               <div
                 ref={railRef}
+                onScroll={handleRailScroll}
                 className="flex gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-7"
               >
                 {railProducts.map((product, idx) => {
@@ -351,7 +381,13 @@ export function AtelierRail({
                       onClick={() => openGarment(product)}
                       className="group relative flex w-44 shrink-0 flex-col items-center text-left sm:w-52"
                     >
-                      <div className="relative aspect-[3/4] w-full overflow-hidden">
+                      <div
+                        style={{
+                          transform: `rotate(${swayDeg}deg)`,
+                          transformOrigin: "top center",
+                        }}
+                        className="relative aspect-[3/4] w-full overflow-hidden transition-transform duration-300 ease-out will-change-transform"
+                      >
                         <Image
                           src={visual.src}
                           alt={product.name}

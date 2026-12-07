@@ -435,7 +435,7 @@ export function ShopTheLookStage({
               dragStartX.current = null;
             }
           }}
-          className="relative flex min-h-[450px] select-none items-center justify-center overflow-hidden bg-[#FFFFFF] px-4 py-6 sm:min-h-[560px] lg:col-span-6"
+          className="relative flex min-h-[360px] select-none items-center justify-center overflow-hidden bg-[#FFFFFF] px-4 py-4 sm:min-h-[560px] sm:py-6 lg:col-span-6"
         >
           {/* Ghost Left Model */}
           <button
@@ -480,7 +480,7 @@ export function ShopTheLookStage({
             aria-label={
               isBackView ? "Turn model to front view" : "Turn model to back view"
             }
-            className="relative z-10 h-[400px] w-[280px] cursor-pointer focus:outline-none sm:h-[500px] sm:w-[360px]"
+            className="relative z-10 h-[330px] w-[240px] cursor-pointer focus:outline-none sm:h-[500px] sm:w-[360px]"
           >
             <AnimatePresence mode="wait">
               <motion.div
@@ -544,13 +544,16 @@ export function ShopTheLookStage({
             <div className="relative mt-2">
               <div className="pointer-events-none absolute left-0 right-0 top-[14px] z-20 h-[2px] bg-[#241A15]/45" />
 
-              <div className="grid grid-cols-3 gap-3 sm:gap-5">
+              <div className="flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:pb-0">
                 {currentLook.pieces.map((piece) => {
                   const activeSize = getSize(piece);
                   const added = hasItem(piece.id);
 
                   return (
-                    <div key={piece.id} className="flex flex-col justify-between">
+                    <div
+                      key={piece.id}
+                      className="flex w-[150px] shrink-0 flex-col justify-between sm:w-auto"
+                    >
                       <div>
                         {/* Isolated Garment on Wooden Hanger — Zero boxes, Zero faces */}
                         <div

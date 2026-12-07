@@ -20,6 +20,9 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL(PUBLIC_CONFIG.siteUrl),
+  other: {
+    "color-scheme": "light only",
+  },
   title: {
     default: "PITAARA by PREET — Luxury Indian Couture, Handlooms & Rentals",
     template: "%s | PITAARA by PREET",
