@@ -59,20 +59,15 @@ export const ProductCard = memo(function ProductCard({
           )}
         </Link>
 
-        {/* Top-left compact status pill */}
-        <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-[var(--bg-ivory)]/92 px-2.5 py-1 text-[9px] font-medium uppercase tracking-[0.12em] text-[var(--text-espresso)] backdrop-blur-xs sm:text-[10px]">
-          {AVAILABILITY_LABEL[product.availability]}
-        </span>
-
-        {/* Top-right Instagram-style Wishlist Heart */}
+        {/* Top-right Instagram-style Wishlist Heart (kept in corner, never over model face) */}
         <button
           type="button"
           onClick={() => setSaved((prev) => !prev)}
           aria-label={saved ? "Remove from saved" : "Save outfit"}
-          className="absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--bg-ivory)]/90 text-[var(--text-espresso)] shadow-xs backdrop-blur-xs transition-transform hover:scale-105"
+          className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bg-ivory)]/90 text-[var(--text-espresso)] shadow-xs backdrop-blur-xs transition-transform hover:scale-105 sm:right-2.5 sm:top-2.5 sm:h-8 sm:w-8"
         >
           <Heart
-            className={`h-4 w-4 ${
+            className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${
               saved
                 ? "fill-[var(--accent-burgundy)] text-[var(--accent-burgundy)]"
                 : ""
@@ -87,14 +82,14 @@ export const ProductCard = memo(function ProductCard({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Enquire about ${product.name} on WhatsApp`}
-          className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-burgundy)]/95 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-[#FAF7F2] opacity-95 shadow-sm transition-all hover:bg-[var(--accent-burgundy-hover)] sm:opacity-0 sm:group-hover:opacity-100"
+          className="absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-burgundy)]/95 px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-[#FAF7F2] opacity-95 shadow-sm transition-all hover:bg-[var(--accent-burgundy-hover)] sm:bottom-2.5 sm:right-2.5 sm:px-3 sm:opacity-0 sm:group-hover:opacity-100"
         >
           <MessageCircle className="h-3 w-3" strokeWidth={1.6} />
           <span className="hidden sm:inline">Enquire</span>
         </a>
       </div>
 
-      {/* Minimal, Scannable 2-Line Caption */}
+      {/* Minimal, Scannable Caption with Unobstructed Status */}
       <div className="mt-2.5 px-0.5">
         <Link
           href={`/shop/${product.slug}`}
@@ -110,6 +105,9 @@ export const ProductCard = memo(function ProductCard({
             {product.categoryName}
           </span>
         </div>
+        <p className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.14em] text-[var(--accent-gold)] sm:text-[10px]">
+          {AVAILABILITY_LABEL[product.availability]}
+        </p>
       </div>
     </article>
   );

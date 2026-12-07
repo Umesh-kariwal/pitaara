@@ -380,7 +380,7 @@ export function ShopTheLookStage({
     <section className="mx-auto max-w-[1440px] px-4 pt-3 pb-10 sm:px-6 lg:px-8">
       <div
         ref={stageRef}
-        className="relative grid overflow-hidden rounded-3xl bg-[#FFFFFF] lg:grid-cols-12"
+        className="relative grid w-full overflow-hidden rounded-3xl bg-[#FFFFFF] lg:grid-cols-12"
       >
         {/* Parabolic Fly-Into-Bag Animation (Hanger -> Mouth of PITAARA Bag) */}
         <AnimatePresence>
@@ -435,7 +435,7 @@ export function ShopTheLookStage({
               dragStartX.current = null;
             }
           }}
-          className="relative flex min-h-[360px] select-none items-center justify-center overflow-hidden bg-[#FFFFFF] px-4 py-4 sm:min-h-[560px] sm:py-6 lg:col-span-6"
+          className="relative flex min-h-[340px] w-full min-w-0 select-none flex-col items-center justify-center overflow-hidden bg-[#FFFFFF] px-4 pt-4 pb-3 sm:min-h-[560px] sm:py-6 lg:col-span-6"
         >
           {/* Ghost Left Model */}
           <button
@@ -480,7 +480,7 @@ export function ShopTheLookStage({
             aria-label={
               isBackView ? "Turn model to front view" : "Turn model to back view"
             }
-            className="relative z-10 h-[330px] w-[240px] cursor-pointer focus:outline-none sm:h-[500px] sm:w-[360px]"
+            className="relative z-10 h-[320px] w-[230px] cursor-pointer focus:outline-none sm:h-[500px] sm:w-[360px]"
           >
             <AnimatePresence mode="wait">
               <motion.div
@@ -496,12 +496,49 @@ export function ShopTheLookStage({
                   alt={`${currentLook.title} (${isBackView ? "Back" : "Front"} View)`}
                   fill
                   priority
-                  sizes="(max-width: 640px) 280px, 360px"
+                  sizes="(max-width: 640px) 240px, 360px"
                   className="object-contain object-bottom mix-blend-multiply brightness-[1.09] contrast-[1.05]"
                 />
               </motion.div>
             </AnimatePresence>
           </button>
+
+          {/* Mobile-Only Quick Look Switcher + Front/Back Cue */}
+          <div className="mt-3 flex w-full items-center justify-between gap-2 border-t border-[var(--border-hairline)]/60 pt-3 sm:hidden">
+            <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {CURATED_LOOKS.map((look, idx) => {
+                const active = idx === lookIndex;
+                return (
+                  <button
+                    key={look.id}
+                    type="button"
+                    onClick={() => switchLook(idx)}
+                    aria-label={`View ${look.title}`}
+                    className={`relative h-10 w-10 shrink-0 overflow-hidden rounded-full border bg-[#FAF7F2] transition-all ${
+                      active
+                        ? "border-[var(--accent-burgundy)] ring-2 ring-[var(--accent-burgundy)]/25"
+                        : "border-[var(--border-hairline)] opacity-70"
+                    }`}
+                  >
+                    <Image
+                      src={look.frontImage}
+                      alt={look.title}
+                      fill
+                      sizes="40px"
+                      className="object-cover object-top"
+                    />
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsBackView((prev) => !prev)}
+              className="shrink-0 rounded-full border border-[var(--border-hairline)] bg-[#FAF7F2] px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--text-espresso)]"
+            >
+              {isBackView ? "Front" : "Back"} • {lookIndex + 1}/{CURATED_LOOKS.length}
+            </button>
+          </div>
 
           {/* Anchor & Temporary Rising PITAARA Bag */}
           <div
@@ -524,14 +561,14 @@ export function ShopTheLookStage({
         </div>
 
         {/* RIGHT: "IN THIS LOOK • THREE PIECES" — Isolated Hanger Garments Directly On Rail */}
-        <div className="flex flex-col justify-between bg-[#FFFFFF] p-5 sm:p-8 lg:col-span-6">
-          <div>
-            <div className="flex items-center justify-between pb-3">
-              <div>
+        <div className="flex w-full min-w-0 flex-col justify-between bg-[#FFFFFF] p-4 sm:p-8 lg:col-span-6">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-end justify-between gap-2 pb-3">
+              <div className="min-w-0">
                 <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--accent-gold)]">
                   In This Look
                 </p>
-                <p className="mt-0.5 text-xs uppercase tracking-[0.16em] text-[var(--text-umber)]">
+                <p className="mt-0.5 text-[11px] uppercase tracking-[0.14em] text-[var(--text-umber)] sm:text-xs sm:tracking-[0.16em]">
                   {currentLook.subtitle}
                 </p>
               </div>
@@ -544,7 +581,7 @@ export function ShopTheLookStage({
             <div className="relative mt-2">
               <div className="pointer-events-none absolute left-0 right-0 top-[14px] z-20 h-[2px] bg-[#241A15]/45" />
 
-              <div className="flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:pb-0">
+              <div className="flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:pb-0">
                 {currentLook.pieces.map((piece) => {
                   const activeSize = getSize(piece);
                   const added = hasItem(piece.id);
@@ -552,7 +589,7 @@ export function ShopTheLookStage({
                   return (
                     <div
                       key={piece.id}
-                      className="flex w-[150px] shrink-0 flex-col justify-between sm:w-auto"
+                      className="flex w-[138px] shrink-0 snap-start flex-col justify-between sm:w-auto"
                     >
                       <div>
                         {/* Isolated Garment on Wooden Hanger — Zero boxes, Zero faces */}
@@ -630,7 +667,7 @@ export function ShopTheLookStage({
             </div>
           </div>
 
-          <div className="mt-6 flex flex-col gap-3 rounded-2xl bg-[#241A15] px-5 py-4 text-[#FAF7F2] sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-5 flex w-full flex-col gap-3 rounded-2xl bg-[#241A15] px-4 py-4 text-[#FAF7F2] sm:mt-6 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div>
               <p className="text-[10px] uppercase tracking-[0.18em] text-[#C9B382]">
                 Complete The Look
@@ -642,7 +679,7 @@ export function ShopTheLookStage({
             <button
               type="button"
               onClick={handleCompleteLook}
-              className="rounded-full bg-[var(--accent-burgundy)] px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-[#FAF7F2] transition-colors hover:bg-[#742533]"
+              className="w-full rounded-full bg-[var(--accent-burgundy)] px-5 py-3 text-center text-[11px] font-medium uppercase tracking-[0.16em] text-[#FAF7F2] transition-colors hover:bg-[#742533] sm:w-auto sm:px-6 sm:text-xs sm:tracking-[0.18em]"
             >
               Add All 3 Pieces to Bag
             </button>

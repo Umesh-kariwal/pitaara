@@ -122,7 +122,7 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
 
       <div
         ref={stageRef}
-        className="relative grid overflow-hidden rounded-3xl bg-[#FFFFFF] lg:grid-cols-12"
+        className="relative grid w-full overflow-hidden rounded-3xl bg-[#FFFFFF] lg:grid-cols-12"
       >
         {/* Flying Piece Animation */}
         <AnimatePresence>
@@ -152,7 +152,7 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
         </AnimatePresence>
 
         {/* LEFT: Exact Selected Product Model View (Click to toggle alternate angle) */}
-        <div className="relative flex min-h-[440px] items-center justify-center bg-[#FFFFFF] px-4 py-6 sm:min-h-[540px] lg:col-span-6">
+        <div className="relative flex min-h-[380px] w-full min-w-0 items-center justify-center bg-[#FFFFFF] px-4 py-6 sm:min-h-[540px] lg:col-span-6">
           <button
             type="button"
             onClick={() => setShowAlternate((prev) => !prev)}
@@ -201,9 +201,9 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
         </div>
 
         {/* RIGHT: Exact Product Details, Hanger Piece, Sizes & Actions */}
-        <div className="flex flex-col justify-between bg-[#FFFFFF] p-6 sm:p-8 lg:col-span-6">
-          <div>
-            <div className="flex items-center justify-between pb-3">
+        <div className="flex w-full min-w-0 flex-col justify-between bg-[#FFFFFF] p-5 sm:p-8 lg:col-span-6">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
               <div>
                 <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--accent-gold)]">
                   {product.categoryName}
