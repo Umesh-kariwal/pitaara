@@ -27,11 +27,13 @@ export function MediaUploader({ images, onChange }: MediaUploaderProps) {
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleFiles = (fileList: FileList | null) => {
+  const handleFiles = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
     setErrorMessage(null);
 
     const newAssets: MediaAsset[] = [];
+    setUploadProgress(20);
+
     for (let i = 0; i < fileList.length; i += 1) {
       const file = fileList[i];
       const validation = validateImageFile(file);
@@ -39,24 +41,41 @@ export function MediaUploader({ images, onChange }: MediaUploaderProps) {
         setErrorMessage(validation.error ?? "Could not add image.");
         continue;
       }
-      newAssets.push(
-        createLocalPreviewAsset(
-          file,
-          images.length + newAssets.length + 1,
-          images.length === 0 && newAssets.length === 0
-        )
-      );
+
+      try {
+        const form = new FormData();
+        form.append("file", file);
+        form.append("folder", "pitaara/products");
+        const res = await fetch("/api/upload", { method: "POST", body: form });
+        if (res.ok) {
+          const data = (await res.json()) as { url: string };
+          newAssets.push({
+            id: `cloud-${Date.now()}-${i}`,
+            url: data.url,
+            alt: file.name.replace(/\.[^.]+$/, ""),
+            isCover: images.length === 0 && newAssets.length === 0,
+            order: images.length + newAssets.length + 1,
+          });
+          continue;
+        }
+        const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+        setErrorMessage(errBody.error || "Upload failed. Check Cloudinary config.");
+      } catch {
+        newAssets.push(
+          createLocalPreviewAsset(
+            file,
+            images.length + newAssets.length + 1,
+            images.length === 0 && newAssets.length === 0
+          )
+        );
+      }
     }
 
-    if (newAssets.length === 0) return;
-
-    // Brief visual progress indicator for clear feedback
-    setUploadProgress(40);
-    setTimeout(() => {
-      setUploadProgress(100);
+    setUploadProgress(100);
+    if (newAssets.length > 0) {
       onChange([...images, ...newAssets]);
-      setTimeout(() => setUploadProgress(null), 350);
-    }, 180);
+    }
+    setTimeout(() => setUploadProgress(null), 350);
   };
 
   const handleDrop = (e: DragEvent<HTMLDivElement>) => {

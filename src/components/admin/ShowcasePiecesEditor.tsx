@@ -22,7 +22,7 @@ export function ShowcasePiecesEditor() {
   ]);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
-  const handleImagePick = (
+  const handleImagePick = async (
     file: File | undefined,
     onSuccess: (url: string) => void
   ) => {
@@ -33,7 +33,21 @@ export function ShowcasePiecesEditor() {
       return;
     }
     setUploadError(null);
-    onSuccess(URL.createObjectURL(file));
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("folder", "pitaara/hangers");
+      const res = await fetch("/api/upload", { method: "POST", body: form });
+      if (res.ok) {
+        const data = (await res.json()) as { url: string };
+        onSuccess(data.url);
+        return;
+      }
+      const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+      setUploadError(errBody.error || "Upload failed.");
+    } catch {
+      onSuccess(URL.createObjectURL(file));
+    }
   };
 
   const addPiece = () => {

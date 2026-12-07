@@ -8,6 +8,8 @@ import {
   getPublishedProducts,
 } from "@/lib/services/boutique.service";
 
+export const dynamic = "force-dynamic";
+
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
 }

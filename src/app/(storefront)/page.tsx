@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, MessageCircle, Scissors, ShieldCheck, Sparkles } from "lucide-react";
+
+export const dynamic = "force-dynamic";
 import { AtelierRail } from "@/components/boutique/AtelierRail";
 import { ShopTheLookStage } from "@/components/boutique/ShopTheLookStage";
 import { ProductCard } from "@/components/ui/ProductCard";

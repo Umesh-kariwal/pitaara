@@ -2,12 +2,13 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ExternalLink,
   FolderOpen,
   Home,
   LayoutGrid,
+  LogOut,
   Menu,
   MessageSquare,
   Package,
@@ -31,19 +32,20 @@ const ADMIN_NAV = [
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/admin/login");
+    router.refresh();
+  };
 
   const isActive = (href: string) =>
     href === "/admin" ? pathname === "/admin" : pathname?.startsWith(href);
 
   return (
     <div className="min-h-screen bg-[var(--bg-ivory)] text-[var(--text-espresso)]">
-      {/* Phase 1 Security Transparency Banner */}
-      <div className="bg-[var(--bg-parchment)] px-4 py-2 text-center text-xs text-[var(--text-umber)] hairline-b">
-        Owner Studio Preview — In Phase 2, this route will be locked behind
-        server-verified owner login.
-      </div>
-
       {/* Mobile Top Header */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-[var(--bg-ivory)]/95 px-4 backdrop-blur-md hairline-b lg:hidden">
         <button
@@ -119,14 +121,24 @@ export function AdminShell({ children }: { children: ReactNode }) {
               </nav>
             </div>
 
-            <Link
-              href="/"
-              onClick={() => setDrawerOpen(false)}
-              className="flex items-center justify-between pt-4 hairline-t text-xs uppercase tracking-[0.16em] text-[var(--accent-burgundy)]"
-            >
-              <span>View Customer Site</span>
-              <ExternalLink className="h-4 w-4" strokeWidth={1.5} />
-            </Link>
+            <div className="space-y-3 pt-4 hairline-t">
+              <Link
+                href="/"
+                onClick={() => setDrawerOpen(false)}
+                className="flex items-center justify-between text-xs uppercase tracking-[0.16em] text-[var(--accent-burgundy)]"
+              >
+                <span>View Customer Site</span>
+                <ExternalLink className="h-4 w-4" strokeWidth={1.5} />
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex w-full items-center justify-between text-xs uppercase tracking-[0.16em] text-[var(--text-umber)] hover:text-[var(--accent-burgundy)]"
+              >
+                <span>Sign Out</span>
+                <LogOut className="h-4 w-4" strokeWidth={1.5} />
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -166,7 +178,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </nav>
           </div>
 
-          <div className="p-6 hairline-t">
+          <div className="space-y-3 p-6 hairline-t">
             <Link
               href="/"
               className="flex items-center justify-between text-xs uppercase tracking-[0.16em] text-[var(--text-umber)] hover:text-[var(--accent-burgundy)]"
@@ -174,6 +186,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <span>View Customer Site</span>
               <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
             </Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="flex w-full items-center justify-between text-xs uppercase tracking-[0.16em] text-[var(--text-umber)] hover:text-[var(--accent-burgundy)]"
+            >
+              <span>Sign Out</span>
+              <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
+            </button>
           </div>
         </aside>
 

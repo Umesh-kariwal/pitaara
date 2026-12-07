@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, Check } from "lucide-react";
@@ -32,11 +33,13 @@ export function ProductForm({
   categories,
   collections,
 }: ProductFormProps) {
+  const router = useRouter();
   const [images, setImages] = useState<MediaAsset[]>(
     initialProduct?.images ?? []
   );
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   const {
     register,
@@ -77,17 +80,43 @@ export function ProductForm({
 
   const submitWithStatus = (targetStatus: PublishStatus) => {
     setValue("status", targetStatus);
-    handleSubmit((values) => {
+    handleSubmit(async (values) => {
       if (images.length === 0) {
         setImageError("Please add at least one photo of the outfit.");
         return;
       }
       setImageError(null);
-      setSavedNotice(
-        targetStatus === "published"
-          ? `"${values.name}" is validated and ready to publish once Neon PostgreSQL is connected.`
-          : `"${values.name}" is validated and ready to save as a draft.`
-      );
+      setIsSaving(true);
+      try {
+        const res = await fetch("/api/admin/products", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: initialProduct?.id,
+            slug: initialProduct?.slug,
+            createdAt: initialProduct?.createdAt,
+            ...values,
+            status: targetStatus,
+            images,
+          }),
+        });
+        const data = (await res.json()) as { error?: string; product?: Product };
+        if (!res.ok) {
+          setImageError(data.error || "Could not save outfit.");
+          setIsSaving(false);
+          return;
+        }
+        setSavedNotice(
+          targetStatus === "published"
+            ? `"${values.name}" is now live on the PITAARA storefront!`
+            : `"${values.name}" saved as a draft in Neon PostgreSQL.`
+        );
+        router.refresh();
+      } catch {
+        setImageError("Network error while saving.");
+      } finally {
+        setIsSaving(false);
+      }
     })();
   };
 
@@ -354,17 +383,19 @@ export function ProductForm({
           <div className="mt-7 flex flex-col gap-3 pt-5 hairline-t sm:flex-row">
             <button
               type="button"
+              disabled={isSaving}
               onClick={() => submitWithStatus("draft")}
-              className="flex-1 border border-[var(--text-espresso)] py-3.5 text-xs uppercase tracking-[0.18em] text-[var(--text-espresso)] hover:bg-[var(--bg-cream)]"
+              className="flex-1 border border-[var(--text-espresso)] py-3.5 text-xs uppercase tracking-[0.18em] text-[var(--text-espresso)] hover:bg-[var(--bg-cream)] disabled:opacity-50"
             >
-              Save as Draft
+              {isSaving ? "Saving..." : "Save as Draft"}
             </button>
             <button
               type="button"
+              disabled={isSaving}
               onClick={() => submitWithStatus("published")}
-              className="flex-1 bg-[var(--accent-burgundy)] py-3.5 text-xs uppercase tracking-[0.18em] text-[#FAF7F2] hover:bg-[var(--accent-burgundy-hover)]"
+              className="flex-1 bg-[var(--accent-burgundy)] py-3.5 text-xs uppercase tracking-[0.18em] text-[#FAF7F2] hover:bg-[var(--accent-burgundy-hover)] disabled:opacity-50"
             >
-              Publish Outfit
+              {isSaving ? "Publishing..." : "Publish Outfit"}
             </button>
           </div>
         </section>
