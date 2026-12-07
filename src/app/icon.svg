@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#5E1D28" />
+  <!-- Subtle Mughal Jharokha Arch / Pitaara Frame -->
+  <path
+    d="M14 48V28C14 19.5 22 14 32 11C42 14 50 19.5 50 28V48"
+    stroke="#C9B382"
+    stroke-width="2"
+    stroke-linecap="round"
+  />
+  <!-- Crown Diamond / Jewel Clasp -->
+  <path d="M32 7L34.5 10.5L32 14L29.5 10.5L32 7Z" fill="#C9B382" />
+  <!-- Monogram P -->
+  <path
+    d="M25 46V22H33.5C38.2 22 41.5 24.8 41.5 29C41.5 33.2 38.2 36 33.5 36H25"
+    stroke="#FAF7F2"
+    stroke-width="2.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Base Treasure Chest Line -->
+  <path d="M18 48H46" stroke="#C9B382" stroke-width="1.8" stroke-linecap="round" />
+</svg>
