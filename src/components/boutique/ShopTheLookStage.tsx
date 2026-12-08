@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check } from "lucide-react";
-import { PitaaraBagVisual } from "@/components/boutique/PitaaraBagVisual";
+import { Check, RotateCw } from "lucide-react";
 import { useBoutiqueBag } from "@/components/shop/BoutiqueBagContext";
+import { buildFlyToHeaderBagArc, type FlyArc } from "@/lib/utils/fly-to-bag";
 import { formatInr } from "@/lib/utils/format";
 
 interface LookPiece {
@@ -227,18 +227,6 @@ const CURATED_LOOKS: EditorialLook[] = [
   },
 ];
 
-interface FlyingPieceState {
-  id: string;
-  image: string;
-  startX: number;
-  startY: number;
-  midX: number;
-  midY: number;
-  endX: number;
-  endY: number;
-  delay: number;
-}
-
 export function ShopTheLookStage({
   initialLookIndex = 0,
 }: {
@@ -249,30 +237,19 @@ export function ShopTheLookStage({
   );
   const [isBackView, setIsBackView] = useState(false);
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
-  const [bagVisible, setBagVisible] = useState(false);
-  const [bagPulseKey, setBagPulseKey] = useState(0);
-  const [lastAddedName, setLastAddedName] = useState<string | null>(null);
-  const [flyingPieces, setFlyingPieces] = useState<FlyingPieceState[]>([]);
+  const [flyingPieces, setFlyingPieces] = useState<FlyArc[]>([]);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const bagAnchorRef = useRef<HTMLDivElement | null>(null);
   const pieceRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wheelCooldownRef = useRef<number>(0);
   const dragStartX = useRef<number | null>(null);
 
-  const { items, addItem, addMany, hasItem, setIsOpen } = useBoutiqueBag();
+  const { addItem, addMany, hasItem, triggerBagPulse } = useBoutiqueBag();
 
   const currentLook = CURATED_LOOKS[lookIndex];
   const prevLook =
     CURATED_LOOKS[(lookIndex - 1 + CURATED_LOOKS.length) % CURATED_LOOKS.length];
   const nextLook = CURATED_LOOKS[(lookIndex + 1) % CURATED_LOOKS.length];
-
-  useEffect(() => {
-    return () => {
-      if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
-    };
-  }, []);
 
   const getSize = (piece: LookPiece) =>
     selectedSizes[piece.id] ?? piece.sizes[0] ?? "Custom";
@@ -287,52 +264,29 @@ export function ShopTheLookStage({
     setIsBackView(false);
   };
 
-  const triggerTemporaryBag = (
-    addedTitle: string,
-    piecesToFly: LookPiece[]
-  ) => {
-    setLastAddedName(addedTitle);
-    setBagVisible(true);
-    setBagPulseKey((k) => k + 1);
+  const flyToTopBag = (addedTitle: string, piecesToFly: LookPiece[]) => {
+    const flights: FlyArc[] = [];
+    piecesToFly.forEach((piece, idx) => {
+      const arc = buildFlyToHeaderBagArc(
+        pieceRefs.current[piece.id] ?? null,
+        piece.image,
+        `${piece.id}-${Date.now()}-${idx}`,
+        idx * 0.09
+      );
+      if (arc) flights.push(arc);
+    });
 
-    if (bagAnchorRef.current && stageRef.current) {
-      const stageRect = stageRef.current.getBoundingClientRect();
-      const bagRect = bagAnchorRef.current.getBoundingClientRect();
-      const endX = bagRect.left - stageRect.left + bagRect.width / 2 - 46;
-      const endY = bagRect.top - stageRect.top + 18;
-
-      const flights: FlyingPieceState[] = [];
-      piecesToFly.forEach((piece, idx) => {
-        const srcEl = pieceRefs.current[piece.id];
-        if (!srcEl) return;
-        const srcRect = srcEl.getBoundingClientRect();
-        const startX = srcRect.left - stageRect.left + srcRect.width / 2 - 46;
-        const startY = srcRect.top - stageRect.top + 16;
-        flights.push({
-          id: `${piece.id}-${Date.now()}-${idx}`,
-          image: piece.image,
-          startX,
-          startY,
-          midX: (startX + endX) / 2,
-          midY: Math.min(startY, endY) - 55,
-          endX,
-          endY,
-          delay: idx * 0.11,
-        });
-      });
-
-      if (flights.length > 0) {
-        setFlyingPieces(flights);
-        setTimeout(() => {
-          setFlyingPieces([]);
-        }, 950);
-      }
+    if (flights.length > 0) {
+      setFlyingPieces(flights);
+      setTimeout(() => {
+        triggerBagPulse(`Added: ${addedTitle}`);
+      }, 480);
+      setTimeout(() => {
+        setFlyingPieces([]);
+      }, 900);
+    } else {
+      triggerBagPulse(`Added: ${addedTitle}`);
     }
-
-    if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
-    hideTimerRef.current = setTimeout(() => {
-      setBagVisible(false);
-    }, 2800);
   };
 
   const handleAddPiece = (piece: LookPiece) => {
@@ -342,9 +296,10 @@ export function ShopTheLookStage({
       category: piece.category,
       priceInr: piece.priceInr,
       size: getSize(piece),
+      availableSizes: piece.sizes,
       image: piece.image,
     });
-    triggerTemporaryBag(piece.name, [piece]);
+    flyToTopBag(piece.name, [piece]);
   };
 
   const handleCompleteLook = () => {
@@ -355,10 +310,11 @@ export function ShopTheLookStage({
         category: p.category,
         priceInr: p.priceInr,
         size: getSize(p),
+        availableSizes: p.sizes,
         image: p.image,
       }))
     );
-    triggerTemporaryBag(currentLook.title, currentLook.pieces);
+    flyToTopBag(currentLook.title, currentLook.pieces);
   };
 
   const handleWheelSwitch = (e: React.WheelEvent<HTMLDivElement>) => {
@@ -382,7 +338,7 @@ export function ShopTheLookStage({
         ref={stageRef}
         className="relative grid w-full overflow-hidden rounded-3xl bg-[#FFFFFF] lg:grid-cols-12"
       >
-        {/* Parabolic Fly-Into-Bag Animation (Hanger -> Mouth of PITAARA Bag) */}
+        {/* Parabolic Fly-Into-Header-Bag Animation (Hanger -> Top Navbar Bag) */}
         <AnimatePresence>
           {flyingPieces.map((fp) => (
             <motion.div
@@ -397,23 +353,23 @@ export function ShopTheLookStage({
               animate={{
                 x: [fp.startX, fp.midX, fp.endX],
                 y: [fp.startY, fp.midY, fp.endY],
-                scale: [1, 0.72, 0.24],
+                scale: [1, 0.72, 0.22],
                 opacity: [1, 0.96, 0],
-                rotate: [0, -6, 4],
+                rotate: [0, -8, 6],
               }}
               exit={{ opacity: 0 }}
               transition={{
-                duration: 0.62,
-                delay: fp.delay,
+                duration: 0.56,
+                delay: fp.delay ?? 0,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="pointer-events-none absolute left-0 top-0 z-40 h-32 w-24 will-change-transform"
+              className="pointer-events-none fixed left-0 top-0 z-[120] h-24 w-20 will-change-transform"
             >
               <Image
                 src={fp.image}
                 alt="Adding garment to bag"
                 fill
-                sizes="96px"
+                sizes="80px"
                 className="object-contain mix-blend-multiply brightness-[1.09] contrast-[1.05]"
               />
             </motion.div>
@@ -473,6 +429,21 @@ export function ShopTheLookStage({
             />
           </button>
 
+          {/* Mobile-Only Top Cue Bar */}
+          <div className="mb-1 flex w-full items-center justify-between sm:hidden">
+            <span className="rounded-full bg-[#FAF7F2] px-3 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--accent-gold)]">
+              Look {lookIndex + 1} of {CURATED_LOOKS.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsBackView((prev) => !prev)}
+              className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[#FAF7F2] px-3 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--text-espresso)]"
+            >
+              <RotateCw className="h-3 w-3 text-[var(--accent-burgundy)]" />
+              {isBackView ? "Front View" : "Back View"}
+            </button>
+          </div>
+
           {/* Center Cutout Model — Click silently to Turn Front <-> Back */}
           <button
             type="button"
@@ -480,7 +451,7 @@ export function ShopTheLookStage({
             aria-label={
               isBackView ? "Turn model to front view" : "Turn model to back view"
             }
-            className="relative z-10 h-[320px] w-[230px] cursor-pointer focus:outline-none sm:h-[500px] sm:w-[360px]"
+            className="relative z-10 h-[350px] w-[250px] cursor-pointer focus:outline-none sm:h-[500px] sm:w-[360px]"
           >
             <AnimatePresence mode="wait">
               <motion.div
@@ -496,67 +467,43 @@ export function ShopTheLookStage({
                   alt={`${currentLook.title} (${isBackView ? "Back" : "Front"} View)`}
                   fill
                   priority
-                  sizes="(max-width: 640px) 240px, 360px"
+                  sizes="(max-width: 640px) 250px, 360px"
                   className="object-contain object-bottom mix-blend-multiply brightness-[1.09] contrast-[1.05]"
                 />
               </motion.div>
             </AnimatePresence>
           </button>
 
-          {/* Mobile-Only Quick Look Switcher + Front/Back Cue */}
-          <div className="mt-3 flex w-full items-center justify-between gap-2 border-t border-[var(--border-hairline)]/60 pt-3 sm:hidden">
-            <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {CURATED_LOOKS.map((look, idx) => {
-                const active = idx === lookIndex;
-                return (
-                  <button
-                    key={look.id}
-                    type="button"
-                    onClick={() => switchLook(idx)}
-                    aria-label={`View ${look.title}`}
-                    className={`relative h-10 w-10 shrink-0 overflow-hidden rounded-full border bg-[#FAF7F2] transition-all ${
-                      active
-                        ? "border-[var(--accent-burgundy)] ring-2 ring-[var(--accent-burgundy)]/25"
-                        : "border-[var(--border-hairline)] opacity-70"
-                    }`}
-                  >
+          {/* Mobile-Only Named Look Switcher Strip */}
+          <div className="mt-3 flex w-full items-center gap-2 overflow-x-auto border-t border-[var(--border-hairline)]/60 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:hidden">
+            {CURATED_LOOKS.map((look, idx) => {
+              const active = idx === lookIndex;
+              const shortName = look.title.split(" ")[0];
+              return (
+                <button
+                  key={look.id}
+                  type="button"
+                  onClick={() => switchLook(idx)}
+                  aria-label={`View ${look.title}`}
+                  className={`flex shrink-0 items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-[11px] font-medium transition-all ${
+                    active
+                      ? "border-[var(--accent-burgundy)] bg-[var(--accent-burgundy)] text-[#FAF7F2]"
+                      : "border-[var(--border-hairline)] bg-[#FAF7F2] text-[var(--text-espresso)]"
+                  }`}
+                >
+                  <span className="relative h-7 w-7 overflow-hidden rounded-full bg-[#FFFFFF]">
                     <Image
                       src={look.frontImage}
                       alt={look.title}
                       fill
-                      sizes="40px"
+                      sizes="28px"
                       className="object-cover object-top"
                     />
-                  </button>
-                );
-              })}
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsBackView((prev) => !prev)}
-              className="shrink-0 rounded-full border border-[var(--border-hairline)] bg-[#FAF7F2] px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--text-espresso)]"
-            >
-              {isBackView ? "Front" : "Back"} • {lookIndex + 1}/{CURATED_LOOKS.length}
-            </button>
-          </div>
-
-          {/* Anchor & Temporary Rising PITAARA Bag */}
-          <div
-            ref={bagAnchorRef}
-            className="pointer-events-none absolute bottom-3 right-3 z-30 h-44 w-44 sm:right-6"
-          >
-            <AnimatePresence>
-              {bagVisible && (
-                <div className="pointer-events-auto">
-                  <PitaaraBagVisual
-                    itemCount={items.length}
-                    lastAddedName={lastAddedName}
-                    pulseKey={bagPulseKey}
-                    onClick={() => setIsOpen(true)}
-                  />
-                </div>
-              )}
-            </AnimatePresence>
+                  </span>
+                  <span>{shortName}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -589,7 +536,7 @@ export function ShopTheLookStage({
                   return (
                     <div
                       key={piece.id}
-                      className="flex w-[138px] shrink-0 snap-start flex-col justify-between sm:w-auto"
+                      className="flex w-[162px] shrink-0 snap-start flex-col justify-between sm:w-auto"
                     >
                       <div>
                         {/* Isolated Garment on Wooden Hanger — Zero boxes, Zero faces */}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -18,8 +18,8 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { PitaaraBagVisual } from "@/components/boutique/PitaaraBagVisual";
 import { useBoutiqueBag } from "@/components/shop/BoutiqueBagContext";
+import { buildFlyToHeaderBagArc, type FlyArc } from "@/lib/utils/fly-to-bag";
 import { formatInr } from "@/lib/utils/format";
 import {
   buildProductEnquiryMessage,
@@ -91,30 +91,12 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
   const [saved, setSaved] = useState(false);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [openAccordion, setOpenAccordion] = useState<string | null>("craft");
-  const [bagVisible, setBagVisible] = useState(false);
-  const [bagPulseKey, setBagPulseKey] = useState(0);
-  const [flying, setFlying] = useState<{
-    id: string;
-    startX: number;
-    startY: number;
-    midX: number;
-    midY: number;
-    endX: number;
-    endY: number;
-  } | null>(null);
+  const [flying, setFlying] = useState<FlyArc | null>(null);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const pieceRef = useRef<HTMLDivElement | null>(null);
-  const bagAnchorRef = useRef<HTMLDivElement | null>(null);
-  const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const { items, addItem, hasItem, setIsOpen } = useBoutiqueBag();
-
-  useEffect(() => {
-    return () => {
-      if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
-    };
-  }, []);
+  const { addItem, hasItem, triggerBagPulse } = useBoutiqueBag();
 
   const currentSlide = gallerySlides[activeSlide] ?? gallerySlides[0];
   const priceFormatted = formatInr(product.priceInr);
@@ -132,38 +114,25 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
       category: product.categoryName,
       priceInr: product.priceInr,
       size: selectedSize,
+      availableSizes: product.sizes,
       image: primaryImg,
     });
 
-    setBagVisible(true);
-    setBagPulseKey((k) => k + 1);
+    const arc = buildFlyToHeaderBagArc(
+      pieceRef.current,
+      hangerPieceImg,
+      `${product.id}-${Date.now()}`
+    );
 
-    if (pieceRef.current && bagAnchorRef.current && stageRef.current) {
-      const stageRect = stageRef.current.getBoundingClientRect();
-      const srcRect = pieceRef.current.getBoundingClientRect();
-      const bagRect = bagAnchorRef.current.getBoundingClientRect();
-      const startX = srcRect.left - stageRect.left + srcRect.width / 2 - 46;
-      const startY = srcRect.top - stageRect.top + 16;
-      const endX = bagRect.left - stageRect.left + bagRect.width / 2 - 46;
-      const endY = bagRect.top - stageRect.top + 18;
-
-      setFlying({
-        id: `${product.id}-${Date.now()}`,
-        startX,
-        startY,
-        midX: (startX + endX) / 2,
-        midY: Math.min(startY, endY) - 55,
-        endX,
-        endY,
-      });
-
+    if (arc) {
+      setFlying(arc);
+      setTimeout(() => {
+        triggerBagPulse(`Added: ${product.name}`);
+      }, 480);
       setTimeout(() => setFlying(null), 700);
+    } else {
+      triggerBagPulse(`Added: ${product.name}`);
     }
-
-    if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
-    hideTimerRef.current = setTimeout(() => {
-      setBagVisible(false);
-    }, 2800);
   };
 
   return (
@@ -199,7 +168,7 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
         ref={stageRef}
         className="relative grid w-full overflow-hidden rounded-3xl bg-[#FFFFFF] lg:grid-cols-12"
       >
-        {/* Flying Piece Animation */}
+        {/* Flying Piece Animation -> Top Navbar Bag */}
         <AnimatePresence>
           {flying && (
             <motion.div
@@ -208,18 +177,18 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
               animate={{
                 x: [flying.startX, flying.midX, flying.endX],
                 y: [flying.startY, flying.midY, flying.endY],
-                scale: [1, 0.72, 0.24],
+                scale: [1, 0.72, 0.22],
                 opacity: [1, 0.96, 0],
               }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
-              className="pointer-events-none absolute left-0 top-0 z-40 h-32 w-24 will-change-transform"
+              transition={{ duration: 0.56, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-none fixed left-0 top-0 z-[120] h-24 w-20 will-change-transform"
             >
               <Image
                 src={hangerPieceImg}
                 alt={product.name}
                 fill
-                sizes="96px"
+                sizes="80px"
                 className="object-contain mix-blend-multiply brightness-[1.09] contrast-[1.05]"
               />
             </motion.div>
@@ -310,25 +279,6 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
               <span className="pointer-events-none absolute bottom-3 left-3 z-20 rounded-full bg-[#FFFFFF]/90 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--text-espresso)] shadow-xs">
                 {currentSlide.label}
               </span>
-            </div>
-
-            {/* Temporary Rising PITAARA Bag */}
-            <div
-              ref={bagAnchorRef}
-              className="pointer-events-none absolute bottom-3 right-3 z-30 h-44 w-44"
-            >
-              <AnimatePresence>
-                {bagVisible && (
-                  <div className="pointer-events-auto">
-                    <PitaaraBagVisual
-                      itemCount={items.length}
-                      lastAddedName={product.name}
-                      pulseKey={bagPulseKey}
-                      onClick={() => setIsOpen(true)}
-                    />
-                  </div>
-                )}
-              </AnimatePresence>
             </div>
           </div>
 
@@ -628,6 +578,39 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
           </motion.div>
         )}
       </AnimatePresence>
+      {/* Mobile Sticky Bottom Purchase Bar */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2.5 border-t border-[var(--border-hairline)] bg-[#FFFFFF]/95 px-4 py-3 backdrop-blur-md sm:hidden">
+        <div className="min-w-0">
+          <p className="text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+            {selectedSize}
+          </p>
+          <p className="text-sm font-semibold text-[var(--text-espresso)]">
+            {priceFormatted}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleAddToBag}
+          className="flex-1 rounded-full bg-[#241A15] py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FAF7F2]"
+        >
+          {added ? "Added ✓" : "Add to Bag"}
+        </button>
+        <a
+          href={buildWhatsAppUrl(
+            buildProductEnquiryMessage({
+              productName: product.name,
+              priceFormatted,
+              selectedSize,
+            })
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Enquire on WhatsApp"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent-burgundy)] text-[#FAF7F2]"
+        >
+          <MessageCircle className="h-4 w-4" />
+        </a>
+      </div>
     </section>
   );
 }

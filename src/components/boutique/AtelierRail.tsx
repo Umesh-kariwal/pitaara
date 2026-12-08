@@ -312,6 +312,7 @@ export function AtelierRail({
                         category: selectedProduct.categoryName,
                         priceInr: selectedProduct.priceInr,
                         size: selectedSize,
+                        availableSizes: selectedProduct.sizes,
                         image: getHangerVisual(selectedProduct, 0).src,
                       });
                       setIsOpen(true);
