@@ -156,22 +156,37 @@ export function BoutiqueBagDrawer() {
                             Edit Size
                           </p>
                           <div className="flex flex-wrap gap-1">
-                            {sizeChoices.map((sz) => (
-                              <button
-                                key={sz}
-                                type="button"
-                                onClick={() =>
-                                  updateItemSize(item.id, item.size, sz)
-                                }
-                                className={`rounded-md border px-2 py-0.5 text-[10px] font-medium transition-colors ${
-                                  item.size === sz
-                                    ? "border-[#241A15] bg-[#241A15] text-[#FAF7F2]"
-                                    : "border-[var(--border-hairline)] bg-[#FAF7F2] text-[var(--text-umber)] hover:border-[#241A15]"
-                                }`}
-                              >
-                                {sz}
-                              </button>
-                            ))}
+                            {sizeChoices.map((sz) => {
+                              const isCurrent = item.size === sz;
+                              return (
+                                <motion.button
+                                  key={sz}
+                                  type="button"
+                                  whileTap={{ scale: 0.92 }}
+                                  onClick={() =>
+                                    updateItemSize(item.id, item.size, sz)
+                                  }
+                                  className={`relative rounded-md border px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                                    isCurrent
+                                      ? "border-[#241A15] text-[#FAF7F2]"
+                                      : "border-[var(--border-hairline)] bg-[#FAF7F2] text-[var(--text-umber)] hover:border-[#241A15]"
+                                  }`}
+                                >
+                                  {isCurrent && (
+                                    <motion.span
+                                      layoutId={`bag-size-${item.id}-${item.size}`}
+                                      transition={{
+                                        type: "spring",
+                                        stiffness: 460,
+                                        damping: 32,
+                                      }}
+                                      className="absolute inset-0 rounded-[5px] bg-[#241A15]"
+                                    />
+                                  )}
+                                  <span className="relative z-10">{sz}</span>
+                                </motion.button>
+                              );
+                            })}
                           </div>
                         </div>
 

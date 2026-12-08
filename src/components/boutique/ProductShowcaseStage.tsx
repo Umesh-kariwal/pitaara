@@ -61,12 +61,16 @@ const AVAILABILITY_BADGE: Record<AvailabilityStatus, string> = {
 };
 
 const SIZE_CHART = [
-  { size: "XS", bust: '32"', waist: '26"', hip: '35"' },
-  { size: "S", bust: '34"', waist: '28"', hip: '37"' },
-  { size: "M", bust: '36"', waist: '30"', hip: '39"' },
-  { size: "L", bust: '38"', waist: '32"', hip: '41"' },
-  { size: "XL", bust: '40"', waist: '34"', hip: '43"' },
+  { size: "XS", bust: 32, waist: 26, hip: 35 },
+  { size: "S", bust: 34, waist: 28, hip: 37 },
+  { size: "M", bust: 36, waist: 30, hip: 39 },
+  { size: "L", bust: 38, waist: 32, hip: 41 },
+  { size: "XL", bust: 40, waist: 34, hip: 43 },
 ];
+
+function formatMeasure(inches: number, unit: "in" | "cm"): string {
+  return unit === "in" ? `${inches}"` : `${Math.round(inches * 2.54)} cm`;
+}
 
 export function ProductShowcaseStage({ product }: { product: Product }) {
   const primaryImg = product.images[0]?.url ?? "/images/bridal-lehenga-1.jpg";
@@ -89,6 +93,7 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
     product.sizes[0] ?? "Custom Fit"
   );
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const [sizeUnit, setSizeUnit] = useState<"in" | "cm">("in");
   const [openAccordion, setOpenAccordion] = useState<string | null>("craft");
   const [flying, setFlying] = useState<FlyArc | null>(null);
 
@@ -377,9 +382,15 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
               <div className="mb-2.5 flex items-center justify-between">
                 <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-espresso)]">
                   Size:{" "}
-                  <span className="text-[var(--accent-burgundy)]">
+                  <motion.span
+                    key={selectedSize}
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="inline-block text-[var(--accent-burgundy)]"
+                  >
                     {selectedSize}
-                  </span>
+                  </motion.span>
                 </p>
                 <button
                   type="button"
@@ -387,24 +398,39 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-umber)] underline underline-offset-4 hover:text-[var(--accent-burgundy)]"
                 >
                   <Ruler className="h-3.5 w-3.5" />
-                  Size Guide
+                  Size Guide (IN / CM)
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
-                {product.sizes.map((sz) => (
-                  <button
-                    key={sz}
-                    type="button"
-                    onClick={() => setSelectedSize(sz)}
-                    className={`min-w-[46px] rounded-full border px-4 py-2 text-xs font-medium transition-colors ${
-                      selectedSize === sz
-                        ? "border-[#241A15] bg-[#241A15] text-[#FAF7F2]"
-                        : "border-[var(--border-hairline)] bg-[#FFFFFF] text-[var(--text-umber)] hover:border-[#241A15]"
-                    }`}
-                  >
-                    {sz}
-                  </button>
-                ))}
+                {product.sizes.map((sz) => {
+                  const isSelected = selectedSize === sz;
+                  return (
+                    <motion.button
+                      key={sz}
+                      type="button"
+                      whileTap={{ scale: 0.93 }}
+                      onClick={() => setSelectedSize(sz)}
+                      className={`relative min-w-[46px] rounded-full border px-4 py-2 text-xs font-medium transition-colors ${
+                        isSelected
+                          ? "border-[#241A15] text-[#FAF7F2]"
+                          : "border-[var(--border-hairline)] bg-[#FFFFFF] text-[var(--text-umber)] hover:border-[#241A15]"
+                      }`}
+                    >
+                      {isSelected && (
+                        <motion.span
+                          layoutId="product-size-pill"
+                          transition={{
+                            type: "spring",
+                            stiffness: 460,
+                            damping: 32,
+                          }}
+                          className="absolute inset-0 rounded-full bg-[#241A15]"
+                        />
+                      )}
+                      <span className="relative z-10">{sz}</span>
+                    </motion.button>
+                  );
+                })}
               </div>
             </div>
 
@@ -541,17 +567,47 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
                     PITAARA Atelier
                   </p>
                   <h3 className="font-editorial text-2xl text-[var(--text-espresso)]">
-                    Size & Fit Guide
+                    Size &amp; Fit Guide
                   </h3>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSizeGuideOpen(false)}
-                  aria-label="Close size guide"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#FFFFFF] text-[var(--text-espresso)]"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+                <div className="flex items-center gap-2">
+                  {/* IN / CM Segmented Toggle */}
+                  <div className="inline-flex rounded-full border border-[var(--border-hairline)] bg-[#FFFFFF] p-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]">
+                    {(["in", "cm"] as const).map((unit) => (
+                      <button
+                        key={unit}
+                        type="button"
+                        onClick={() => setSizeUnit(unit)}
+                        className={`relative rounded-full px-2.5 py-1 transition-colors ${
+                          sizeUnit === unit
+                            ? "text-[#FAF7F2]"
+                            : "text-[var(--text-umber)]"
+                        }`}
+                      >
+                        {sizeUnit === unit && (
+                          <motion.span
+                            layoutId="size-unit-pill"
+                            transition={{
+                              type: "spring",
+                              stiffness: 450,
+                              damping: 30,
+                            }}
+                            className="absolute inset-0 rounded-full bg-[#241A15]"
+                          />
+                        )}
+                        <span className="relative z-10">{unit.toUpperCase()}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSizeGuideOpen(false)}
+                    aria-label="Close size guide"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#FFFFFF] text-[var(--text-espresso)]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
 
               <div className="mt-4 overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[#FFFFFF]">
@@ -565,14 +621,42 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-hairline)]/60 text-[var(--text-espresso)]">
-                    {SIZE_CHART.map((row) => (
-                      <tr key={row.size}>
-                        <td className="px-4 py-2.5 font-semibold">{row.size}</td>
-                        <td className="px-4 py-2.5">{row.bust}</td>
-                        <td className="px-4 py-2.5">{row.waist}</td>
-                        <td className="px-4 py-2.5">{row.hip}</td>
-                      </tr>
-                    ))}
+                    {SIZE_CHART.map((row) => {
+                      const canPick = product.sizes.includes(row.size);
+                      const isCurrent = selectedSize === row.size;
+                      return (
+                        <tr
+                          key={row.size}
+                          onClick={() => {
+                            if (canPick) {
+                              setSelectedSize(row.size);
+                              setSizeGuideOpen(false);
+                            }
+                          }}
+                          className={`${
+                            canPick ? "cursor-pointer hover:bg-[#FAF7F2]" : ""
+                          } ${isCurrent ? "bg-[#FAF7F2] font-semibold" : ""}`}
+                        >
+                          <td className="px-4 py-2.5 font-semibold">
+                            {row.size}
+                            {isCurrent && (
+                              <span className="ml-1.5 text-[10px] text-[var(--accent-burgundy)]">
+                                •
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-2.5">
+                            {formatMeasure(row.bust, sizeUnit)}
+                          </td>
+                          <td className="px-4 py-2.5">
+                            {formatMeasure(row.waist, sizeUnit)}
+                          </td>
+                          <td className="px-4 py-2.5">
+                            {formatMeasure(row.hip, sizeUnit)}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

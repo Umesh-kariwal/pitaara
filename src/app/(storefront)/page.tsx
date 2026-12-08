@@ -157,13 +157,11 @@ export default async function HomePage() {
         <ShopTheLookStage />
       </div>
 
-      {/* 5. WHY CHOOSE PITAARA COMPARISON */}
-      <WhyChoosePitaara />
-
-      {/* 6. INTERACTIVE BOUTIQUE RAIL WITH WOODEN HANGERS */}
+      {/* 5. INTERACTIVE BOUTIQUE RAIL WITH WOODEN HANGERS */}
       <AtelierRail products={products} categories={categories} />
 
-      {/* 7. SOCIAL PROOF & CLIENT REVIEWS */}
+      {/* 6. WHY CHOOSE PITAARA + CLIENT REVIEWS (TRUST & SOCIAL PROOF TOGETHER) */}
+      <WhyChoosePitaara />
       <ClientLoveSection />
 
       {/* 5. BESPOKE & RENTALS — VISUAL 2-CARD SHOWCASE */}

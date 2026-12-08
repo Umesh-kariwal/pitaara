@@ -225,6 +225,84 @@ const CURATED_LOOKS: EditorialLook[] = [
       },
     ],
   },
+  {
+    id: "look-indowestern-cape",
+    title: "Noor Ivory Cape Co-ord",
+    subtitle: "THREE PIECES • CAPE, BUSTIER & TROUSERS",
+    frontImage: "/images/lookbook-indowestern-ivory.jpg",
+    backImage: "/images/studio/model-sage-back.jpg",
+    pieces: [
+      {
+        id: "look-cape-bustier-piece",
+        name: "Pearl Embroidered Bustier",
+        fabric: "Champagne Raw Silk • Hand Pearl Work",
+        priceInr: 18000,
+        sizes: ["XS", "S", "M", "L", "Custom"],
+        image: "/images/studio/piece-ivory-anarkali.jpg",
+        hookOffsetClass: "-translate-y-2",
+        category: "Indo-Western",
+      },
+      {
+        id: "look-cape-trouser-piece",
+        name: "Draped Wide-Leg Trousers",
+        fabric: "Pure Crepe Silk • Tailored High Waist",
+        priceInr: 14500,
+        sizes: ["XS", "S", "M", "L", "Custom"],
+        image: "/images/studio/piece-sage-sharara.jpg",
+        hookOffsetClass: "-translate-y-1",
+        category: "Indo-Western",
+      },
+      {
+        id: "look-cape-overlay-piece",
+        name: "Sheer Pearl-Border Cape",
+        fabric: "Silk Organza • Sculpted Drape",
+        priceInr: 16500,
+        sizes: ["XS", "S", "M", "L"],
+        image: "/images/studio/piece-ivory-dupatta.jpg",
+        hookOffsetClass: "-translate-y-1",
+        category: "Trousseau & Dupattas",
+      },
+    ],
+  },
+  {
+    id: "look-velvet-kurta",
+    title: "Shahi Plum Velvet Kurta Suit",
+    subtitle: "THREE PIECES • KURTA, SALWAR & DUPATTA",
+    frontImage: "/images/lookbook-velvet-kurta.jpg",
+    backImage: "/images/studio/model-lehenga-back-v2.jpg",
+    pieces: [
+      {
+        id: "look-velvet-kurta-piece",
+        name: "Plum Zardozi Velvet Kurta",
+        fabric: "Pure Silk Velvet • Antique Zari Neckline",
+        priceInr: 28000,
+        sizes: ["XS", "S", "M", "L", "Custom"],
+        image: "/images/studio/piece-wine-choli-v2.jpg",
+        hookOffsetClass: "-translate-y-2",
+        category: "Kurta Sets",
+      },
+      {
+        id: "look-velvet-salwar-piece",
+        name: "Tailored Silk Velvet Salwar",
+        fabric: "Silk Velvet • Tapered Comfort Fit",
+        priceInr: 12000,
+        sizes: ["XS", "S", "M", "L", "Custom"],
+        image: "/images/studio/piece-wine-skirt-v2.jpg",
+        hookOffsetClass: "-translate-y-1",
+        category: "Kurta Sets",
+      },
+      {
+        id: "look-velvet-dupatta-piece",
+        name: "Plum Zari Organza Dupatta",
+        fabric: "Pure Organza • Hand-Finished Border",
+        priceInr: 11500,
+        sizes: ["2.5m", "3.0m"],
+        image: "/images/studio/piece-wine-veil-v2.jpg",
+        hookOffsetClass: "-translate-y-1",
+        category: "Trousseau & Dupattas",
+      },
+    ],
+  },
 ];
 
 export function ShopTheLookStage({
@@ -568,25 +646,40 @@ export function ShopTheLookStage({
                         </p>
 
                         <div className="mt-2 flex flex-wrap gap-1">
-                          {piece.sizes.slice(0, 4).map((sz) => (
-                            <button
-                              key={sz}
-                              type="button"
-                              onClick={() =>
-                                setSelectedSizes((prev) => ({
-                                  ...prev,
-                                  [piece.id]: sz,
-                                }))
-                              }
-                              className={`rounded-md border px-1.5 py-0.5 text-[10px] transition-colors ${
-                                activeSize === sz
-                                  ? "border-[#241A15] bg-[#241A15] text-[#FAF7F2]"
-                                  : "border-[var(--border-hairline)] bg-[#FFFFFF] text-[var(--text-umber)]"
-                              }`}
-                            >
-                              {sz}
-                            </button>
-                          ))}
+                          {piece.sizes.slice(0, 4).map((sz) => {
+                            const isSelected = activeSize === sz;
+                            return (
+                              <motion.button
+                                key={sz}
+                                type="button"
+                                whileTap={{ scale: 0.92 }}
+                                onClick={() =>
+                                  setSelectedSizes((prev) => ({
+                                    ...prev,
+                                    [piece.id]: sz,
+                                  }))
+                                }
+                                className={`relative rounded-md border px-1.5 py-0.5 text-[10px] transition-colors ${
+                                  isSelected
+                                    ? "border-[#241A15] text-[#FAF7F2]"
+                                    : "border-[var(--border-hairline)] bg-[#FFFFFF] text-[var(--text-umber)]"
+                                }`}
+                              >
+                                {isSelected && (
+                                  <motion.span
+                                    layoutId={`piece-size-${piece.id}`}
+                                    transition={{
+                                      type: "spring",
+                                      stiffness: 480,
+                                      damping: 32,
+                                    }}
+                                    className="absolute inset-0 rounded-[5px] bg-[#241A15]"
+                                  />
+                                )}
+                                <span className="relative z-10">{sz}</span>
+                              </motion.button>
+                            );
+                          })}
                         </div>
                       </div>
 
