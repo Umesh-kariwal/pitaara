@@ -8,11 +8,11 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 const HERO_SLIDES = [
   {
-    src: "/images/lookbook-rajputi-poshak.jpg",
-    eyebrow: "Udaipur Signature • Royal Rajputi Poshak",
-    title: "The Rajputi Poshak",
-    ctaHref: "/shop?category=festive-lehengas",
-    ctaLabel: "Shop Poshak",
+    src: "/images/lookbook-coord-vest.jpg",
+    eyebrow: "Modern Tailored • Handblock Linen",
+    title: "The Co-ord & Vest Edit",
+    ctaHref: "/shop?category=indo-western",
+    ctaLabel: "Shop Co-ords",
   },
   {
     src: "/images/bridal-lehenga-1.jpg",
@@ -22,15 +22,8 @@ const HERO_SLIDES = [
     ctaLabel: "Shop Bridal",
   },
   {
-    src: "/images/saree-banarasi-1.jpg",
-    eyebrow: "Viraasat • Pure Katan Silk",
-    title: "Heritage Banarasi",
-    ctaHref: "/shop?category=banarasi-sarees",
-    ctaLabel: "Shop Sarees",
-  },
-  {
     src: "/images/lookbook-sharara-emerald.jpg",
-    eyebrow: "Mehendi & Sangeet • Tissue Gota Patti",
+    eyebrow: "Festive Edit • Tissue Gota Patti",
     title: "The Emerald Sharara",
     ctaHref: "/shop?category=sharara-sets",
     ctaLabel: "Shop Shararas",
@@ -40,21 +33,21 @@ const HERO_SLIDES = [
     eyebrow: "Cocktail Edit • Pearl Cape Co-ord",
     title: "Modern Indo-Western",
     ctaHref: "/shop?category=indo-western",
-    ctaLabel: "Shop Co-ords",
+    ctaLabel: "Shop Dresses",
   },
   {
-    src: "/images/lookbook-velvet-kurta.jpg",
-    eyebrow: "Winter Atelier • Silk Velvet Zardozi",
-    title: "Royal Kurta Suits",
-    ctaHref: "/shop?category=kurta-sets",
-    ctaLabel: "Shop Suits",
+    src: "/images/lookbook-rajputi-poshak.jpg",
+    eyebrow: "Heritage Signature • Royal Poshak",
+    title: "The Rajputi Poshak",
+    ctaHref: "/shop?category=festive-lehengas",
+    ctaLabel: "Shop Poshak",
   },
   {
-    src: "/images/rose-organza-1.jpg",
-    eyebrow: "Gulnaar • Hand-Painted Organza",
-    title: "Pastel Organza",
-    ctaHref: "/shop?category=organza-sarees",
-    ctaLabel: "Shop Organza",
+    src: "/images/saree-banarasi-1.jpg",
+    eyebrow: "Viraasat • Pure Katan Silk",
+    title: "Heritage Banarasi",
+    ctaHref: "/shop?category=banarasi-sarees",
+    ctaLabel: "Shop Sarees",
   },
 ];
 

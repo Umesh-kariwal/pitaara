@@ -194,19 +194,19 @@ export function ClientLoveSection() {
 const FEATURED_CATEGORIES = [
   {
     count: "16 PIECES",
-    title: "RAJPUTI POSHAK",
-    href: "/shop?category=festive-lehengas",
+    title: "CO-ORDS & VESTS",
+    href: "/shop?category=indo-western",
+    image: "/images/lookbook-coord-vest.jpg",
+  },
+  {
+    count: "18 PIECES",
+    title: "BRIDAL & POSHAK",
+    href: "/shop?category=bridal-lehengas",
     image: "/images/lookbook-rajputi-poshak.jpg",
   },
   {
     count: "20 PIECES",
-    title: "KURTAS & SUITS",
-    href: "/shop?category=kurta-sets",
-    image: "/images/lookbook-velvet-kurta.jpg",
-  },
-  {
-    count: "18 PIECES",
-    title: "SHARARA & CO-ORDS",
+    title: "SHARARA & DRESSES",
     href: "/shop?category=sharara-sets",
     image: "/images/lookbook-sharara-emerald.jpg",
   },
@@ -249,6 +249,7 @@ export function CategoryFeatureTriptych() {
 }
 
 const COMMUNITY_LOOKS = [
+  { src: "/images/lookbook-coord-vest.jpg", href: "/shop?category=indo-western" },
   { src: "/images/lookbook-rajputi-poshak.jpg", href: "/shop?category=festive-lehengas" },
   { src: "/images/bridal-lehenga-1.jpg", href: "/shop?category=bridal-lehengas" },
   { src: "/images/lookbook-sharara-emerald.jpg", href: "/shop?category=sharara-sets" },

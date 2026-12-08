@@ -38,6 +38,9 @@ const COVER_TO_HANGER_MAP: Record<string, string> = {
   "/images/ivory-anarkali-1.jpg": "/images/studio/piece-ivory-anarkali.jpg",
   "/images/studio/model-sage-front.jpg": "/images/studio/piece-sage-kurti.jpg",
   "/images/emerald-sharara-1.jpg": "/images/studio/piece-sage-kurti.jpg",
+  "/images/studio/model-coord-front.jpg": "/images/studio/piece-coord-vest.jpg",
+  "/images/lookbook-coord-vest.jpg": "/images/studio/piece-coord-vest.jpg",
+  "/images/studio/model-dress-front.jpg": "/images/studio/piece-dress-midi.jpg",
 };
 
 const CATEGORY_HANGER_MAP: Record<string, string> = {

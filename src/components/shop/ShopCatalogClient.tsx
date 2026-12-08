@@ -316,7 +316,29 @@ export function ShopCatalogClient({
         </div>
       </div>
 
-      {/* 3. Product Grid — Immediately Visible Above the Fold */}
+      {/* 3. Clear Results Summary Bar */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-umber)]">
+        <p>
+          Showing{" "}
+          <span className="font-semibold text-[var(--text-espresso)]">
+            {visibleProducts.length}
+          </span>{" "}
+          of{" "}
+          <span className="font-semibold text-[var(--text-espresso)]">
+            {filteredProducts.length}
+          </span>{" "}
+          creations
+          {searchQuery.trim() ? ` for "${searchQuery.trim()}"` : ""}
+        </p>
+        {selectedCategory !== "all" && (
+          <span className="rounded-full bg-[var(--bg-cream)] px-3 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--accent-burgundy)]">
+            {categories.find((c) => c.slug === selectedCategory)?.name ??
+              selectedCategory}
+          </span>
+        )}
+      </div>
+
+      {/* 4. Product Grid — Immediately Visible Above the Fold */}
       {filteredProducts.length === 0 ? (
         <div className="my-12 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-cream)] px-6 py-14 text-center">
           <p className="font-editorial text-2xl text-[var(--text-espresso)]">

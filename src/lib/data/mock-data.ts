@@ -73,10 +73,10 @@ export const MOCK_CATEGORIES: Category[] = [
   },
   {
     id: "cat-indowestern",
-    name: "Indo-Western",
+    name: "Co-ords & Dresses",
     slug: "indo-western",
-    description: "Sculpted capes, draped skirts, and cocktail silhouettes.",
-    image: "/images/lookbook-indowestern-ivory.jpg",
+    description: "Tailored vest co-ords, wrap midi dresses, and modern Indo-Western silhouettes.",
+    image: "/images/lookbook-coord-vest.jpg",
     displayOrder: 7,
     isActive: true,
   },
@@ -454,9 +454,10 @@ const CATEGORY_IMAGE_POOLS: Record<string, string[]> = {
     "/images/emerald-sharara-1.jpg",
   ],
   "cat-indowestern": [
+    "/images/lookbook-coord-vest.jpg",
+    "/images/studio/model-coord-front.jpg",
+    "/images/studio/model-dress-front.jpg",
     "/images/lookbook-indowestern-ivory.jpg",
-    "/images/studio/model-sage-front.jpg",
-    "/images/studio/model-saree-front.jpg",
   ],
   "cat-trousseau": [
     "/images/studio/piece-ivory-dupatta.jpg",
@@ -485,6 +486,8 @@ const STUDIO_BACK_PAIR: Record<string, string> = {
     "/images/studio/model-emerald-back.jpg",
   "/images/studio/model-ivory-front.jpg": "/images/studio/model-ivory-back.jpg",
   "/images/studio/model-sage-front.jpg": "/images/studio/model-sage-back.jpg",
+  "/images/studio/model-coord-front.jpg": "/images/studio/model-coord-back.jpg",
+  "/images/studio/model-dress-front.jpg": "/images/studio/model-dress-back.jpg",
 };
 
 function buildCatalogProducts(): Product[] {

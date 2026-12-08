@@ -138,6 +138,23 @@ export async function ensureNeonReady(): Promise<boolean> {
           VALUES ('brand_settings', ${JSON.stringify(MOCK_BRAND_SETTINGS)}::jsonb)
           ON CONFLICT (key) DO NOTHING
         `;
+      } else {
+        // Ensure legacy placeholder brand_settings are upgraded to Udaipur truth
+        const existingSettings = (await sql`
+          SELECT data FROM site_kv WHERE key = 'brand_settings' LIMIT 1
+        `) as Array<{ data?: { atelierAddress?: string; email?: string } }>;
+        const cur = existingSettings[0]?.data;
+        if (
+          !cur ||
+          cur.atelierAddress?.includes("[Placeholder") ||
+          cur.email === "concierge@pitaarabypreet.com"
+        ) {
+          await sql`
+            INSERT INTO site_kv (key, data, updated_at)
+            VALUES ('brand_settings', ${JSON.stringify(MOCK_BRAND_SETTINGS)}::jsonb, NOW())
+            ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()
+          `;
+        }
       }
     })().catch((err) => {
       initPromise = null;
