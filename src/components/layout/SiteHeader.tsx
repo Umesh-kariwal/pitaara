@@ -148,8 +148,8 @@ export function SiteHeader() {
             </a>
           </div>
 
-          {/* Mobile Bag + WhatsApp pills */}
-          <div className="flex items-center gap-1.5 lg:hidden">
+          {/* Mobile Bag + WhatsApp icon controls (symmetrical with left Menu + Search) */}
+          <div className="flex items-center gap-1 lg:hidden">
             <motion.button
               key={`mobile-bag-${bagPulseKey}`}
               data-bag-target="true"
@@ -159,83 +159,99 @@ export function SiteHeader() {
               transition={{ type: "spring", stiffness: 420, damping: 18 }}
               onClick={() => setIsOpen(true)}
               aria-label="Open boutique bag"
-              className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2.5 py-1.5 text-[10px] font-semibold text-[var(--text-espresso)]"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-espresso)] transition-colors hover:bg-[var(--bg-cream)] active:scale-95"
             >
-              <ShoppingBag className="h-3.5 w-3.5 text-[var(--accent-burgundy)]" strokeWidth={1.6} />
-              {totalCount}
+              <ShoppingBag className="h-[19px] w-[19px]" strokeWidth={1.6} />
+              {totalCount > 0 && (
+                <span className="absolute right-0.5 top-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--accent-burgundy)] px-1 text-[9px] font-semibold text-[#FAF7F2]">
+                  {totalCount}
+                </span>
+              )}
             </motion.button>
             <a
               href={BOUTIQUE_WHATSAPP_BASE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-burgundy)] px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] text-[#FAF7F2]"
+              aria-label="WhatsApp Concierge"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent-burgundy)] text-[#FAF7F2] active:scale-95"
             >
-              <MessageCircle className="h-3 w-3" strokeWidth={1.5} />
-              Chat
+              <MessageCircle className="h-4 w-4" strokeWidth={1.6} />
             </a>
           </div>
         </div>
       </header>
 
-      {/* Mobile Drawer outside sticky/backdrop-blur header */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-[100] flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-[#241A15]/50 backdrop-blur-xs"
-            onClick={() => setMobileOpen(false)}
-          />
-          <div className="relative z-10 flex h-full w-80 max-w-[84vw] flex-col justify-between bg-[#FAF7F2] p-6 shadow-2xl">
-            <div>
-              <div className="flex items-center justify-between pb-5 hairline-b">
-                <BrandLogo variant="compact" />
-                <button
-                  type="button"
-                  onClick={() => setMobileOpen(false)}
-                  aria-label="Close navigation menu"
-                  className="rounded-full p-2 text-[var(--text-espresso)] hover:bg-[var(--bg-cream)]"
-                >
-                  <X className="h-5 w-5" strokeWidth={1.5} />
-                </button>
+      {/* Mobile Left Slide-In Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <div className="fixed inset-0 z-[100] flex lg:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-[#241A15]/50 backdrop-blur-xs"
+              onClick={() => setMobileOpen(false)}
+            />
+            <motion.div
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 360, damping: 34 }}
+              className="relative z-10 flex h-full w-80 max-w-[84vw] flex-col justify-between bg-[#FAF7F2] p-6 shadow-2xl"
+            >
+              <div>
+                <div className="flex items-center justify-between pb-5 hairline-b">
+                  <BrandLogo variant="compact" />
+                  <button
+                    type="button"
+                    onClick={() => setMobileOpen(false)}
+                    aria-label="Close navigation menu"
+                    className="rounded-full p-2 text-[var(--text-espresso)] hover:bg-[var(--bg-cream)] active:scale-95"
+                  >
+                    <X className="h-5 w-5" strokeWidth={1.5} />
+                  </button>
+                </div>
+
+                <nav className="mt-6 flex flex-col gap-2">
+                  {NAV_LINKS.map((item) => {
+                    const active =
+                      item.href === "/"
+                        ? pathname === "/"
+                        : pathname?.startsWith(item.href);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setMobileOpen(false)}
+                        className={`rounded-xl px-4 py-3 font-editorial text-2xl transition-colors active:scale-[0.98] ${
+                          active
+                            ? "bg-[var(--bg-cream)] text-[var(--accent-burgundy)]"
+                            : "text-[var(--text-espresso)]"
+                        }`}
+                      >
+                        {item.label}
+                      </Link>
+                    );
+                  })}
+                </nav>
               </div>
 
-              <nav className="mt-6 flex flex-col gap-2">
-                {NAV_LINKS.map((item) => {
-                  const active =
-                    item.href === "/"
-                      ? pathname === "/"
-                      : pathname?.startsWith(item.href);
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMobileOpen(false)}
-                      className={`rounded-xl px-4 py-3 font-editorial text-2xl ${
-                        active
-                          ? "bg-[var(--bg-cream)] text-[var(--accent-burgundy)]"
-                          : "text-[var(--text-espresso)]"
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  );
-                })}
-              </nav>
-            </div>
-
-            <div className="pt-5 hairline-t">
-              <a
-                href={BOUTIQUE_WHATSAPP_BASE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-burgundy)] py-3.5 text-xs uppercase tracking-[0.18em] text-[#FAF7F2]"
-              >
-                <MessageCircle className="h-4 w-4" strokeWidth={1.5} />
-                Message on WhatsApp
-              </a>
-            </div>
+              <div className="pt-5 hairline-t">
+                <a
+                  href={BOUTIQUE_WHATSAPP_BASE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-burgundy)] py-3.5 text-xs uppercase tracking-[0.18em] text-[#FAF7F2] active:scale-[0.98]"
+                >
+                  <MessageCircle className="h-4 w-4" strokeWidth={1.5} />
+                  Message on WhatsApp
+                </a>
+              </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
       {/* Instant Search Overlay (Mobile & Desktop) */}
       <AnimatePresence>

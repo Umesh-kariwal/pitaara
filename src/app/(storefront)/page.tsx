@@ -4,6 +4,7 @@ import { ArrowRight, MessageCircle, Scissors, ShieldCheck, Sparkles } from "luci
 
 export const dynamic = "force-dynamic";
 import { AtelierRail } from "@/components/boutique/AtelierRail";
+import { EditorialHero } from "@/components/boutique/EditorialHero";
 import { ShopTheLookStage } from "@/components/boutique/ShopTheLookStage";
 import { ProductCard } from "@/components/ui/ProductCard";
 import {
@@ -51,11 +52,11 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2. INTERACTIVE SHOP-THE-LOOK STAGE (MANTO-Inspired Ensemble Builder) */}
-      <ShopTheLookStage />
+      {/* 1.5 FULL-BLEED EDITORIAL COUTURE HERO (Mobile & Desktop Triptych) */}
+      <EditorialHero />
 
-      {/* 2.5 ATELIER TRUST PILLARS */}
-      <section className="mx-auto max-w-[1440px] px-4 pb-6 sm:px-6 lg:px-8">
+      {/* 2. ATELIER TRUST PILLARS */}
+      <section className="mx-auto max-w-[1440px] px-4 pt-6 pb-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[var(--border-hairline)]/70 bg-[#FFFFFF] px-4 py-4 sm:grid-cols-4 sm:px-6">
           <div className="flex items-center gap-3">
             <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FAF7F2] text-[var(--accent-burgundy)]">
@@ -111,6 +112,17 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* 3. INTERACTIVE SHOP-THE-LOOK STAGE */}
+      <div id="showcase-builder" className="scroll-mt-20">
+        <div className="mx-auto max-w-[1440px] px-4 pt-4 pb-1 sm:px-6 lg:px-8">
+          <p className="eyebrow-label">Curated Ensemble Builder</p>
+          <h2 className="mt-0.5 font-editorial text-2xl text-[var(--text-espresso)] sm:text-3xl">
+            Style &amp; Shop the Look
+          </h2>
+        </div>
+        <ShopTheLookStage />
+      </div>
 
       {/* 3. INTERACTIVE BOUTIQUE RAIL WITH WOODEN HANGERS */}
       <AtelierRail products={products} categories={categories} />

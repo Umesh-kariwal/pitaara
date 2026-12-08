@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
 import { MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useBoutiqueBag, type BagItem } from "@/components/shop/BoutiqueBagContext";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -33,8 +34,6 @@ export function BoutiqueBagDrawer() {
     clearBag,
   } = useBoutiqueBag();
 
-  if (!isOpen) return null;
-
   const total = items.reduce(
     (sum, item) => sum + item.priceInr * (item.quantity ?? 1),
     0
@@ -56,13 +55,25 @@ export function BoutiqueBagDrawer() {
     : "";
 
   return (
-    <div className="fixed inset-0 z-[110] flex justify-end">
-      <div
-        className="fixed inset-0 bg-[#241A15]/45 backdrop-blur-xs"
-        onClick={() => setIsOpen(false)}
-      />
+    <AnimatePresence>
+      {isOpen && (
+        <div className="fixed inset-0 z-[110] flex justify-end">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 bg-[#241A15]/45 backdrop-blur-xs"
+            onClick={() => setIsOpen(false)}
+          />
 
-      <div className="relative z-10 flex h-full w-full max-w-md flex-col justify-between bg-[#FAF7F2] shadow-2xl">
+          <motion.div
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "spring", stiffness: 360, damping: 34 }}
+            className="relative z-10 flex h-full w-full max-w-md flex-col justify-between bg-[#FAF7F2] shadow-2xl"
+          >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 hairline-b sm:px-6">
           <BrandLogo variant="compact" />
@@ -236,7 +247,9 @@ export function BoutiqueBagDrawer() {
             </button>
           </div>
         )}
-      </div>
-    </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
   );
 }
