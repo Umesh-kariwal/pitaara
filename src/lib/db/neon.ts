@@ -12,6 +12,8 @@ import {
 let cachedSql: NeonQueryFunction<false, false> | null = null;
 let initPromise: Promise<void> | null = null;
 
+const CATALOG_VERSION = "2026-12-09-v3";
+
 export function hasDatabase(): boolean {
   return Boolean(process.env.DATABASE_URL?.trim());
 }
@@ -138,20 +140,56 @@ export async function ensureNeonReady(): Promise<boolean> {
           VALUES ('brand_settings', ${JSON.stringify(MOCK_BRAND_SETTINGS)}::jsonb)
           ON CONFLICT (key) DO NOTHING
         `;
+
+        await sql`
+          INSERT INTO site_kv (key, data)
+          VALUES ('catalog_version', ${JSON.stringify(CATALOG_VERSION)}::jsonb)
+          ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()
+        `;
       } else {
-        // Ensure legacy placeholder brand_settings are upgraded to Udaipur truth
-        const existingSettings = (await sql`
-          SELECT data FROM site_kv WHERE key = 'brand_settings' LIMIT 1
-        `) as Array<{ data?: { atelierAddress?: string; email?: string } }>;
-        const cur = existingSettings[0]?.data;
-        if (
-          !cur ||
-          cur.atelierAddress?.includes("[Placeholder") ||
-          cur.email === "concierge@pitaarabypreet.com"
-        ) {
+        // Sync updated categories, seeded products, and Udaipur brand_settings when catalog version bumps
+        const verRows = (await sql`
+          SELECT data FROM site_kv WHERE key = 'catalog_version' LIMIT 1
+        `) as Array<{ data?: string }>;
+        const currentVer = verRows[0]?.data;
+
+        if (currentVer !== CATALOG_VERSION) {
+          await sql`DELETE FROM categories`;
+          for (const cat of MOCK_CATEGORIES) {
+            await sql`
+              INSERT INTO categories (id, sort_order, data)
+              VALUES (${cat.id}, ${cat.displayOrder}, ${JSON.stringify(cat)}::jsonb)
+              ON CONFLICT (id) DO UPDATE SET sort_order = EXCLUDED.sort_order, data = EXCLUDED.data
+            `;
+          }
+
+          await sql`DELETE FROM products WHERE id LIKE 'prod-%'`;
+          for (const prod of MOCK_PRODUCTS) {
+            await sql`
+              INSERT INTO products (id, slug, data, created_at, updated_at)
+              VALUES (
+                ${prod.id},
+                ${prod.slug},
+                ${JSON.stringify(prod)}::jsonb,
+                ${prod.createdAt}::timestamptz,
+                ${prod.updatedAt}::timestamptz
+              )
+              ON CONFLICT (id) DO UPDATE SET
+                slug = EXCLUDED.slug,
+                data = EXCLUDED.data,
+                updated_at = EXCLUDED.updated_at
+            `;
+          }
+
           await sql`
             INSERT INTO site_kv (key, data, updated_at)
             VALUES ('brand_settings', ${JSON.stringify(MOCK_BRAND_SETTINGS)}::jsonb, NOW())
+            ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()
+          `;
+
+          await sql`
+            INSERT INTO site_kv (key, data, updated_at)
+            VALUES ('catalog_version', ${JSON.stringify(CATALOG_VERSION)}::jsonb, NOW())
             ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()
           `;
         }
