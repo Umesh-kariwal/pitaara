@@ -4,6 +4,10 @@ import { ArrowRight, MessageCircle, Scissors, ShieldCheck, Sparkles } from "luci
 
 export const dynamic = "force-dynamic";
 import { AtelierRail } from "@/components/boutique/AtelierRail";
+import {
+  ClientLoveSection,
+  WhyChoosePitaara,
+} from "@/components/boutique/BoutiqueTrustSections";
 import { EditorialHero } from "@/components/boutique/EditorialHero";
 import { ShopTheLookStage } from "@/components/boutique/ShopTheLookStage";
 import { ProductCard } from "@/components/ui/ProductCard";
@@ -113,23 +117,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 3. INTERACTIVE SHOP-THE-LOOK STAGE */}
-      <div id="showcase-builder" className="scroll-mt-20">
-        <div className="mx-auto max-w-[1440px] px-4 pt-4 pb-1 sm:px-6 lg:px-8">
-          <p className="eyebrow-label">Curated Ensemble Builder</p>
-          <h2 className="mt-0.5 font-editorial text-2xl text-[var(--text-espresso)] sm:text-3xl">
-            Style &amp; Shop the Look
-          </h2>
-        </div>
-        <ShopTheLookStage />
-      </div>
-
-      {/* 3. INTERACTIVE BOUTIQUE RAIL WITH WOODEN HANGERS */}
-      <AtelierRail products={products} categories={categories} />
-
-      {/* 4. NEW ARRIVALS — 4-COL DESKTOP / 2-COL MOBILE GRID */}
-      <section className="mx-auto max-w-[1440px] px-4 pt-10 sm:px-6 lg:px-8 lg:pt-12">
-        <div className="mb-6 flex items-baseline justify-between">
+      {/* 3. EXPLORE ALL CREATIONS — IMMEDIATE SHOPPABLE GRID (2-COL MOBILE / 4-COL DESKTOP) */}
+      <section className="mx-auto max-w-[1440px] px-4 pt-6 pb-8 sm:px-6 lg:px-8 lg:pt-8">
+        <div className="mb-5 flex items-baseline justify-between">
           <div>
             <p className="eyebrow-label mb-1">Fresh From the Atelier</p>
             <h2 className="font-editorial text-2xl text-[var(--text-espresso)] sm:text-3xl">
@@ -155,6 +145,26 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* 4. INTERACTIVE SHOP-THE-LOOK STAGE */}
+      <div id="showcase-builder" className="scroll-mt-20">
+        <div className="mx-auto max-w-[1440px] px-4 pt-4 pb-1 sm:px-6 lg:px-8">
+          <p className="eyebrow-label">Curated Ensemble Builder</p>
+          <h2 className="mt-0.5 font-editorial text-2xl text-[var(--text-espresso)] sm:text-3xl">
+            Style &amp; Shop the Look
+          </h2>
+        </div>
+        <ShopTheLookStage />
+      </div>
+
+      {/* 5. WHY CHOOSE PITAARA COMPARISON */}
+      <WhyChoosePitaara />
+
+      {/* 6. INTERACTIVE BOUTIQUE RAIL WITH WOODEN HANGERS */}
+      <AtelierRail products={products} categories={categories} />
+
+      {/* 7. SOCIAL PROOF & CLIENT REVIEWS */}
+      <ClientLoveSection />
 
       {/* 5. BESPOKE & RENTALS — VISUAL 2-CARD SHOWCASE */}
       <section className="mx-auto max-w-[1440px] px-4 pt-14 sm:px-6 lg:px-8">

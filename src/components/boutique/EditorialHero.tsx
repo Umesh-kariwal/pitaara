@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 const HERO_SLIDES = [
   {
     src: "/images/bridal-lehenga-1.jpg",
-    eyebrow: "Atelier Edit • Handcrafted Zardozi",
+    eyebrow: "Bridal Couture • Handcrafted Zardozi",
     title: "The Royal Trousseau",
     ctaHref: "/shop?category=bridal-lehengas",
     ctaLabel: "Shop Bridal",
@@ -22,11 +22,32 @@ const HERO_SLIDES = [
     ctaLabel: "Shop Sarees",
   },
   {
-    src: "/images/ivory-anarkali-1.jpg",
-    eyebrow: "Festive Couture • Custom Fit",
-    title: "The Festive Edit",
-    ctaHref: "/shop",
-    ctaLabel: "Explore All",
+    src: "/images/lookbook-sharara-emerald.jpg",
+    eyebrow: "Mehendi & Sangeet • Tissue Gota Patti",
+    title: "The Emerald Sharara",
+    ctaHref: "/shop?category=sharara-sets",
+    ctaLabel: "Shop Shararas",
+  },
+  {
+    src: "/images/lookbook-indowestern-ivory.jpg",
+    eyebrow: "Cocktail Edit • Pearl Cape Co-ord",
+    title: "Modern Indo-Western",
+    ctaHref: "/shop?category=indo-western",
+    ctaLabel: "Shop Co-ords",
+  },
+  {
+    src: "/images/lookbook-velvet-kurta.jpg",
+    eyebrow: "Winter Atelier • Silk Velvet Zardozi",
+    title: "Royal Kurta Suits",
+    ctaHref: "/shop?category=kurta-sets",
+    ctaLabel: "Shop Suits",
+  },
+  {
+    src: "/images/rose-organza-1.jpg",
+    eyebrow: "Gulnaar • Hand-Painted Organza",
+    title: "Pastel Organza",
+    ctaHref: "/shop?category=organza-sarees",
+    ctaLabel: "Shop Organza",
   },
 ];
 
@@ -41,12 +62,14 @@ export function EditorialHero() {
   }, []);
 
   const current = HERO_SLIDES[slideIdx];
+  const desktopOffset = slideIdx % 2 === 0 ? 0 : 3;
+  const desktopPanels = HERO_SLIDES.slice(desktopOffset, desktopOffset + 3);
 
   return (
     <section className="relative w-full overflow-hidden bg-[#241A15]">
-      {/* DESKTOP: 3-Panel Editorial Lookbook Triptych */}
+      {/* DESKTOP: 3-Panel Editorial Lookbook Triptych (Cycles across 6 looks) */}
       <div className="relative hidden h-[540px] w-full md:grid md:grid-cols-3 lg:h-[600px]">
-        {HERO_SLIDES.map((panel) => (
+        {desktopPanels.map((panel) => (
           <Link
             key={panel.src}
             href={panel.ctaHref}
@@ -64,7 +87,7 @@ export function EditorialHero() {
         ))}
 
         {/* Editorial Bottom Scrim + Headline */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1B120E]/80 via-[#1B120E]/15 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1B120E]/82 via-[#1B120E]/15 to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto flex max-w-[1440px] items-end justify-between px-8 pb-10">
           <div>
             <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-[#E6D5B8]">
@@ -75,6 +98,14 @@ export function EditorialHero() {
             </h1>
           </div>
           <div className="pointer-events-auto flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setSlideIdx((prev) => (prev === 0 ? 3 : 0))}
+              aria-label="Switch triptych edit"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#FAF7F2]/40 bg-[#241A15]/45 text-[#FAF7F2] backdrop-blur-xs hover:bg-[#241A15]/75"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
             <Link
               href="/shop"
               className="inline-flex items-center gap-2 rounded-full bg-[#FAF7F2] px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#241A15] transition-transform hover:scale-[1.02] active:scale-[0.97]"
@@ -92,7 +123,7 @@ export function EditorialHero() {
         </div>
       </div>
 
-      {/* MOBILE: Full-Bleed Rich Couture Hero */}
+      {/* MOBILE: Full-Bleed 6-Slide Couture Hero */}
       <div className="relative h-[68vh] min-h-[440px] max-h-[580px] w-full md:hidden">
         <AnimatePresence mode="wait">
           <motion.div
@@ -115,6 +146,26 @@ export function EditorialHero() {
         </AnimatePresence>
 
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1B120E]/85 via-[#1B120E]/20 to-transparent" />
+
+        {/* Subtle Left / Right Slide Controls */}
+        <button
+          type="button"
+          onClick={() =>
+            setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
+          }
+          aria-label="Previous look"
+          className="absolute left-3 top-1/2 z-20 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#241A15]/35 text-[#FAF7F2] backdrop-blur-xs"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length)}
+          aria-label="Next look"
+          className="absolute right-3 top-1/2 z-20 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#241A15]/35 text-[#FAF7F2] backdrop-blur-xs"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
 
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 px-5 pb-7">
           <div className="min-w-0">
@@ -141,7 +192,7 @@ export function EditorialHero() {
             </div>
           </div>
 
-          {/* Slide Dots */}
+          {/* 6 Slide Dots */}
           <div className="flex shrink-0 flex-col gap-1.5 pb-1">
             {HERO_SLIDES.map((s, idx) => (
               <button

@@ -3,6 +3,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { BoutiqueBagProvider } from "@/components/shop/BoutiqueBagContext";
 import { BoutiqueBagDrawer } from "@/components/shop/BoutiqueBagDrawer";
+import { SavedOutfitsDrawer } from "@/components/shop/SavedOutfitsDrawer";
 
 export default function StorefrontLayout({
   children,
@@ -17,6 +18,7 @@ export default function StorefrontLayout({
         <SiteFooter />
       </div>
       <BoutiqueBagDrawer />
+      <SavedOutfitsDrawer />
     </BoutiqueBagProvider>
   );
 }

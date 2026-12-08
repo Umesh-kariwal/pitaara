@@ -6,11 +6,11 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
+  Bookmark,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Heart,
   MessageCircle,
   Ruler,
   Scissors,
@@ -88,7 +88,6 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
   const [selectedSize, setSelectedSize] = useState(
     product.sizes[0] ?? "Custom Fit"
   );
-  const [saved, setSaved] = useState(false);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [openAccordion, setOpenAccordion] = useState<string | null>("craft");
   const [flying, setFlying] = useState<FlyArc | null>(null);
@@ -96,7 +95,9 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const pieceRef = useRef<HTMLDivElement | null>(null);
 
-  const { addItem, hasItem, triggerBagPulse } = useBoutiqueBag();
+  const { addItem, hasItem, triggerBagPulse, isSaved, toggleSaved } =
+    useBoutiqueBag();
+  const saved = isSaved(product.id);
 
   const currentSlide = gallerySlides[activeSlide] ?? gallerySlides[0];
   const priceFormatted = formatInr(product.priceInr);
@@ -328,11 +329,21 @@ export function ProductShowcaseStage({ product }: { product: Product }) {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setSaved((prev) => !prev)}
-                  aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[#FAF7F2] text-[var(--text-espresso)] transition-colors hover:border-[#241A15]"
+                  onClick={() =>
+                    toggleSaved({
+                      id: product.id,
+                      slug: product.slug,
+                      name: product.name,
+                      categoryName: product.categoryName,
+                      priceInr: product.priceInr,
+                      image: primaryImg,
+                      sizes: product.sizes,
+                    })
+                  }
+                  aria-label={saved ? "Remove from saved" : "Save outfit"}
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[#FAF7F2] text-[var(--text-espresso)] transition-colors hover:border-[#241A15] active:scale-95"
                 >
-                  <Heart
+                  <Bookmark
                     className={`h-4 w-4 ${
                       saved
                         ? "fill-[var(--accent-burgundy)] text-[var(--accent-burgundy)]"

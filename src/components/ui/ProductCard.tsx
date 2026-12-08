@@ -1,9 +1,10 @@
 "use client";
 
-import { memo, useState } from "react";
+import { memo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, MessageCircle } from "lucide-react";
+import { Bookmark, MessageCircle } from "lucide-react";
+import { useBoutiqueBag } from "@/components/shop/BoutiqueBagContext";
 import { formatInr } from "@/lib/utils/format";
 import {
   buildProductEnquiryMessage,
@@ -27,7 +28,8 @@ export const ProductCard = memo(function ProductCard({
   product,
   priority = false,
 }: ProductCardProps) {
-  const [saved, setSaved] = useState(false);
+  const { isSaved, toggleSaved } = useBoutiqueBag();
+  const saved = isSaved(product.id);
 
   const cover =
     product.images.find((img) => img.isCover) ?? product.images[0];
@@ -59,14 +61,24 @@ export const ProductCard = memo(function ProductCard({
           )}
         </Link>
 
-        {/* Top-right Instagram-style Wishlist Heart (kept in corner, never over model face) */}
+        {/* Top-right Saved Bookmark Button */}
         <button
           type="button"
-          onClick={() => setSaved((prev) => !prev)}
+          onClick={() =>
+            toggleSaved({
+              id: product.id,
+              slug: product.slug,
+              name: product.name,
+              categoryName: product.categoryName,
+              priceInr: product.priceInr,
+              image: cover?.url ?? "/images/bridal-lehenga-1.jpg",
+              sizes: product.sizes,
+            })
+          }
           aria-label={saved ? "Remove from saved" : "Save outfit"}
-          className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bg-ivory)]/90 text-[var(--text-espresso)] shadow-xs backdrop-blur-xs transition-transform hover:scale-105 sm:right-2.5 sm:top-2.5 sm:h-8 sm:w-8"
+          className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bg-ivory)]/90 text-[var(--text-espresso)] shadow-xs backdrop-blur-xs transition-transform hover:scale-105 active:scale-95 sm:right-2.5 sm:top-2.5 sm:h-8 sm:w-8"
         >
-          <Heart
+          <Bookmark
             className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${
               saved
                 ? "fill-[var(--accent-burgundy)] text-[var(--accent-burgundy)]"

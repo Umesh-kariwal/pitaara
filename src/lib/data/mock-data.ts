@@ -449,11 +449,12 @@ const CATEGORY_IMAGE_POOLS: Record<string, string[]> = {
     "/images/studio/piece-ivory-dupatta.jpg",
   ],
   "cat-shararas": [
+    "/images/lookbook-sharara-emerald.jpg",
     "/images/studio/model-sage-front.jpg",
     "/images/emerald-sharara-1.jpg",
   ],
   "cat-indowestern": [
-    "/images/emerald-sharara-1.jpg",
+    "/images/lookbook-indowestern-ivory.jpg",
     "/images/studio/model-sage-front.jpg",
     "/images/studio/model-saree-front.jpg",
   ],
@@ -464,9 +465,9 @@ const CATEGORY_IMAGE_POOLS: Record<string, string[]> = {
     "/images/studio/piece-emerald-saree.jpg",
   ],
   "cat-kurta": [
+    "/images/lookbook-velvet-kurta.jpg",
     "/images/ivory-anarkali-1.jpg",
     "/images/studio/model-ivory-front.jpg",
-    "/images/studio/model-sage-front.jpg",
   ],
   "cat-jackets": [
     "/images/studio/piece-wine-choli-v2.jpg",

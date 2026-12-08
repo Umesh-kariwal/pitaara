@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, MessageCircle, Search, ShoppingBag, X } from "lucide-react";
+import { Bookmark, Menu, MessageCircle, Search, ShoppingBag, X } from "lucide-react";
 import { useBoutiqueBag } from "@/components/shop/BoutiqueBagContext";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { formatInr } from "@/lib/utils/format";
 import { BOUTIQUE_WHATSAPP_BASE_URL } from "@/lib/utils/whatsapp";
 
 const QUICK_SEARCHES = [
@@ -33,7 +35,49 @@ export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const { totalCount, setIsOpen, bagPulseKey, toastMessage } = useBoutiqueBag();
+  const [liveResults, setLiveResults] = useState<
+    Array<{
+      id: string;
+      slug: string;
+      name: string;
+      categoryName: string;
+      priceInr: number;
+      image: string;
+    }>
+  >([]);
+  const {
+    totalCount,
+    setIsOpen,
+    bagPulseKey,
+    toastMessage,
+    savedItems,
+    setIsSavedOpen,
+  } = useBoutiqueBag();
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const ctrl = new AbortController();
+    const t = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/products/search?q=${encodeURIComponent(searchQuery)}`,
+          { signal: ctrl.signal }
+        );
+        if (res.ok) {
+          const data = (await res.json()) as {
+            results: typeof liveResults;
+          };
+          setLiveResults(data.results ?? []);
+        }
+      } catch {
+        // Ignore abort
+      }
+    }, 180);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+  }, [searchQuery, searchOpen]);
 
   const submitSearch = (q: string) => {
     const trimmed = q.trim();
@@ -124,6 +168,19 @@ export function SiteHeader() {
             >
               <Search className="h-4 w-4" strokeWidth={1.5} />
             </button>
+            <button
+              type="button"
+              onClick={() => setIsSavedOpen(true)}
+              aria-label="Saved outfits"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-umber)] hover:bg-[var(--bg-cream)] hover:text-[var(--text-espresso)]"
+            >
+              <Bookmark className="h-4 w-4" strokeWidth={1.5} />
+              {savedItems.length > 0 && (
+                <span className="absolute right-0.5 top-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--accent-burgundy)] px-1 text-[9px] font-semibold text-[#FAF7F2]">
+                  {savedItems.length}
+                </span>
+              )}
+            </button>
             <motion.button
               key={`desktop-bag-${bagPulseKey}`}
               data-bag-target="true"
@@ -148,8 +205,21 @@ export function SiteHeader() {
             </a>
           </div>
 
-          {/* Mobile Bag + WhatsApp icon controls (symmetrical with left Menu + Search) */}
+          {/* Mobile Saved + Bag icon controls (symmetrical with left Menu + Search) */}
           <div className="flex items-center gap-1 lg:hidden">
+            <button
+              type="button"
+              onClick={() => setIsSavedOpen(true)}
+              aria-label="Open saved outfits"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-espresso)] transition-colors hover:bg-[var(--bg-cream)] active:scale-95"
+            >
+              <Bookmark className="h-[19px] w-[19px]" strokeWidth={1.6} />
+              {savedItems.length > 0 && (
+                <span className="absolute right-0.5 top-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--accent-burgundy)] px-1 text-[9px] font-semibold text-[#FAF7F2]">
+                  {savedItems.length}
+                </span>
+              )}
+            </button>
             <motion.button
               key={`mobile-bag-${bagPulseKey}`}
               data-bag-target="true"
@@ -168,15 +238,6 @@ export function SiteHeader() {
                 </span>
               )}
             </motion.button>
-            <a
-              href={BOUTIQUE_WHATSAPP_BASE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="WhatsApp Concierge"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent-burgundy)] text-[#FAF7F2] active:scale-95"
-            >
-              <MessageCircle className="h-4 w-4" strokeWidth={1.6} />
-            </a>
           </div>
         </div>
       </header>
@@ -313,6 +374,53 @@ export function SiteHeader() {
                   ))}
                 </div>
               </div>
+
+              {liveResults.length > 0 && (
+                <div className="mt-4 border-t border-[var(--border-hairline)] pt-3">
+                  <div className="mb-2 flex items-center justify-between">
+                    <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--accent-gold)]">
+                      Matching Creations
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => submitSearch(searchQuery)}
+                      className="text-[11px] font-medium text-[var(--accent-burgundy)] hover:underline"
+                    >
+                      View all in Shop →
+                    </button>
+                  </div>
+                  <div className="max-h-60 space-y-2 overflow-y-auto pr-1">
+                    {liveResults.map((item) => (
+                      <Link
+                        key={item.id}
+                        href={`/shop/${item.slug}`}
+                        onClick={() => setSearchOpen(false)}
+                        className="flex items-center gap-3 rounded-xl bg-[#FFFFFF] p-2 transition-colors hover:bg-[var(--bg-cream)]"
+                      >
+                        <div className="relative h-14 w-11 shrink-0 overflow-hidden rounded-lg bg-[var(--bg-cream)]">
+                          {item.image && (
+                            <Image
+                              src={item.image}
+                              alt={item.name}
+                              fill
+                              sizes="44px"
+                              className="object-cover object-top"
+                            />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-editorial text-base text-[var(--text-espresso)]">
+                            {item.name}
+                          </p>
+                          <p className="text-[11px] text-[var(--text-muted)]">
+                            {item.categoryName} • {formatInr(item.priceInr)}
+                          </p>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
             </motion.div>
           </motion.div>
         )}

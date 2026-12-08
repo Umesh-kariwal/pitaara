@@ -3,6 +3,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useRef,
   useState,
   type ReactNode,
@@ -17,6 +18,16 @@ export interface BagItem {
   availableSizes?: string[];
   quantity?: number;
   image: string;
+}
+
+export interface SavedOutfit {
+  id: string;
+  slug: string;
+  name: string;
+  categoryName: string;
+  priceInr: number;
+  image: string;
+  sizes: string[];
 }
 
 interface BoutiqueBagContextValue {
@@ -34,16 +45,54 @@ interface BoutiqueBagContextValue {
   bagPulseKey: number;
   toastMessage: string | null;
   triggerBagPulse: (label?: string) => void;
+  savedItems: SavedOutfit[];
+  isSavedOpen: boolean;
+  setIsSavedOpen: (open: boolean) => void;
+  toggleSaved: (outfit: SavedOutfit) => void;
+  isSaved: (id: string) => boolean;
 }
+
+const SAVED_STORAGE_KEY = "pitaara_saved_outfits_v1";
 
 const BoutiqueBagContext = createContext<BoutiqueBagContextValue | null>(null);
 
 export function BoutiqueBagProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<BagItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
+  const [savedItems, setSavedItems] = useState<SavedOutfit[]>([]);
+  const [isSavedOpen, setIsSavedOpen] = useState(false);
   const [bagPulseKey, setBagPulseKey] = useState(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(SAVED_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as SavedOutfit[];
+        if (Array.isArray(parsed)) setSavedItems(parsed);
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+  }, []);
+
+  const toggleSaved = (outfit: SavedOutfit) => {
+    setSavedItems((prev) => {
+      const exists = prev.some((s) => s.id === outfit.id);
+      const next = exists
+        ? prev.filter((s) => s.id !== outfit.id)
+        : [outfit, ...prev];
+      try {
+        window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage write errors
+      }
+      return next;
+    });
+  };
+
+  const isSaved = (id: string) => savedItems.some((s) => s.id === id);
 
   const triggerBagPulse = (label?: string) => {
     setBagPulseKey((k) => k + 1);
@@ -154,6 +203,11 @@ export function BoutiqueBagProvider({ children }: { children: ReactNode }) {
         bagPulseKey,
         toastMessage,
         triggerBagPulse,
+        savedItems,
+        isSavedOpen,
+        setIsSavedOpen,
+        toggleSaved,
+        isSaved,
       }}
     >
       {children}

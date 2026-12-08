@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { ProductCard } from "@/components/ui/ProductCard";
@@ -12,6 +12,8 @@ interface ShopCatalogClientProps {
   collections: Collection[];
   initialCategory?: string;
   initialCollection?: string;
+  initialAvailability?: string;
+  initialSearch?: string;
   initialSort?: string;
 }
 
@@ -23,16 +25,34 @@ export function ShopCatalogClient({
   collections,
   initialCategory = "all",
   initialCollection = "all",
+  initialAvailability = "all",
+  initialSearch = "",
   initialSort = "featured",
 }: ShopCatalogClientProps) {
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [selectedCollection, setSelectedCollection] =
     useState(initialCollection);
-  const [selectedAvailability, setSelectedAvailability] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedAvailability, setSelectedAvailability] =
+    useState(initialAvailability);
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [sortBy, setSortBy] = useState(initialSort);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  useEffect(() => {
+    setSelectedCategory(initialCategory);
+    setSelectedCollection(initialCollection);
+    setSelectedAvailability(initialAvailability);
+    setSearchQuery(initialSearch);
+    setSortBy(initialSort);
+    setVisibleCount(PAGE_SIZE);
+  }, [
+    initialCategory,
+    initialCollection,
+    initialAvailability,
+    initialSearch,
+    initialSort,
+  ]);
 
   const filteredProducts = useMemo(() => {
     let list = initialProducts.filter((p) => p.status === "published");

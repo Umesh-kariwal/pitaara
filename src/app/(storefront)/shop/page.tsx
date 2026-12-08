@@ -6,6 +6,8 @@ import {
   getPublishedProducts,
 } from "@/lib/services/boutique.service";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Shop Couture & Handlooms",
   description:
@@ -16,6 +18,8 @@ interface ShopPageProps {
   searchParams: Promise<{
     category?: string;
     collection?: string;
+    availability?: string;
+    search?: string;
     sort?: string;
   }>;
 }
@@ -36,6 +40,8 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         collections={collections}
         initialCategory={params.category ?? "all"}
         initialCollection={params.collection ?? "all"}
+        initialAvailability={params.availability ?? "all"}
+        initialSearch={params.search ?? ""}
         initialSort={params.sort ?? "featured"}
       />
     </div>
