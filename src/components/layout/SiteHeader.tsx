@@ -50,6 +50,7 @@ export function SiteHeader() {
     setIsOpen,
     bagPulseKey,
     toastMessage,
+    flyingArcs,
     savedItems,
     setIsSavedOpen,
   } = useBoutiqueBag();
@@ -446,6 +447,44 @@ export function SiteHeader() {
             </button>
           </motion.div>
         )}
+      </AnimatePresence>
+
+      {/* Unified Golden-Halo Fly-Into-Header-Bag Animation */}
+      <AnimatePresence>
+        {flyingArcs.map((fp) => (
+          <motion.div
+            key={fp.id}
+            initial={{
+              x: fp.startX,
+              y: fp.startY,
+              scale: 1.08,
+              opacity: 1,
+              rotate: 0,
+            }}
+            animate={{
+              x: [fp.startX, fp.midX, fp.endX],
+              y: [fp.startY, fp.midY, fp.endY],
+              scale: [1.08, 0.78, 0.18],
+              opacity: [1, 0.98, 0],
+              rotate: [0, -14, 8],
+            }}
+            exit={{ opacity: 0 }}
+            transition={{
+              duration: 0.62,
+              delay: fp.delay ?? 0,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="pointer-events-none fixed left-0 top-0 z-[130] h-24 w-20 overflow-hidden rounded-2xl bg-[#FFFFFF]/90 p-1 shadow-xl ring-2 ring-[#C9B382]/75 will-change-transform"
+          >
+            <Image
+              src={fp.image}
+              alt="Adding to bag"
+              fill
+              sizes="80px"
+              className="object-contain mix-blend-multiply"
+            />
+          </motion.div>
+        ))}
       </AnimatePresence>
     </>
   );

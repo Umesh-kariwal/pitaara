@@ -28,10 +28,10 @@ export const MOCK_CATEGORIES: Category[] = [
   },
   {
     id: "cat-festive",
-    name: "Festive Lehengas",
+    name: "Rajputi Poshak",
     slug: "festive-lehengas",
-    description: "Lightweight sangeet, mehendi, and reception lehengas.",
-    image: "/images/studio/model-lehenga-front.jpg",
+    description: "Royal Udaipur Rajputi Poshaks & custom saree-to-poshak couture.",
+    image: "/images/lookbook-rajputi-poshak.jpg",
     displayOrder: 2,
     isActive: true,
   },
@@ -736,12 +736,12 @@ export const MOCK_HOMEPAGE_CONFIG: HomepageConfig = {
 
 export const MOCK_BRAND_SETTINGS: BrandSettings = {
   brandName: "PITAARA by PREET",
-  tagline: "Bespoke Indian Couture • Handlooms • Curated Rentals",
+  tagline: "Traditional Designer • Royal Poshak • Custom Ethnic Wear • Rentals",
   whatsappNumber: "+91 73004 07899",
   whatsappUrl: "https://wa.me/917300407899",
-  instagramHandle: "@pitaarabypreet",
-  instagramUrl: "https://instagram.com/pitaarabypreet",
-  email: "concierge@pitaarabypreet.com",
-  atelierAddress: "[Placeholder: Studio Address, City, India — By Appointment]",
+  instagramHandle: "@pitaara_by_preet",
+  instagramUrl: "https://instagram.com/pitaara_by_preet",
+  email: "pitaarabypreet@gmail.com",
+  atelierAddress: "Udaipur, Rajasthan — By Appointment",
   atelierHours: "Tuesday – Sunday, 11:00 AM – 7:00 PM (By Appointment)",
 };

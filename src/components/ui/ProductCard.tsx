@@ -1,9 +1,9 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Bookmark, MessageCircle } from "lucide-react";
+import { Bookmark, Check, MessageCircle, Plus } from "lucide-react";
 import { useBoutiqueBag } from "@/components/shop/BoutiqueBagContext";
 import { formatInr } from "@/lib/utils/format";
 import {
@@ -28,8 +28,11 @@ export const ProductCard = memo(function ProductCard({
   product,
   priority = false,
 }: ProductCardProps) {
-  const { isSaved, toggleSaved } = useBoutiqueBag();
+  const { isSaved, toggleSaved, addItem, hasItem, launchFlyToBag } =
+    useBoutiqueBag();
+  const cardMediaRef = useRef<HTMLDivElement | null>(null);
   const saved = isSaved(product.id);
+  const inBag = hasItem(product.id);
 
   const cover =
     product.images.find((img) => img.isCover) ?? product.images[0];
@@ -44,7 +47,10 @@ export const ProductCard = memo(function ProductCard({
 
   return (
     <article className="group flex flex-col">
-      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-[var(--bg-cream)] shadow-xs transition-shadow duration-300 group-hover:shadow-md">
+      <div
+        ref={cardMediaRef}
+        className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-[var(--bg-cream)] shadow-xs transition-shadow duration-300 group-hover:shadow-md"
+      >
         <Link
           href={`/shop/${product.slug}`}
           className="relative block h-full w-full"
@@ -109,17 +115,50 @@ export const ProductCard = memo(function ProductCard({
         >
           {product.name}
         </Link>
-        <div className="mt-0.5 flex items-center justify-between gap-2">
-          <p className="text-sm font-semibold text-[var(--text-espresso)]">
-            {priceFormatted}
-          </p>
-          <span className="truncate text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
-            {product.categoryName}
-          </span>
+        <div className="mt-1 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-[var(--text-espresso)]">
+              {priceFormatted}
+            </p>
+            <p className="truncate text-[9px] font-medium uppercase tracking-[0.12em] text-[var(--accent-gold)] sm:text-[10px]">
+              {AVAILABILITY_LABEL[product.availability]}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const imgUrl = cover?.url ?? "/images/bridal-lehenga-1.jpg";
+              addItem({
+                id: product.id,
+                name: product.name,
+                category: product.categoryName,
+                priceInr: product.priceInr,
+                size: product.sizes[0] ?? "Custom Fit",
+                availableSizes: product.sizes,
+                image: imgUrl,
+              });
+              launchFlyToBag(
+                [{ el: cardMediaRef.current, image: imgUrl }],
+                `Added: ${product.name}`
+              );
+            }}
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] transition-all active:scale-95 ${
+              inBag
+                ? "border-[var(--accent-burgundy)] bg-[var(--accent-burgundy)] text-[#FAF7F2]"
+                : "border-[var(--border-hairline)] bg-[#FFFFFF] text-[var(--text-espresso)] hover:border-[#241A15] hover:bg-[#FAF7F2]"
+            }`}
+          >
+            {inBag ? (
+              <>
+                <Check className="h-3 w-3" /> Added
+              </>
+            ) : (
+              <>
+                <Plus className="h-3 w-3" /> Add
+              </>
+            )}
+          </button>
         </div>
-        <p className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.14em] text-[var(--accent-gold)] sm:text-[10px]">
-          {AVAILABILITY_LABEL[product.availability]}
-        </p>
       </div>
     </article>
   );

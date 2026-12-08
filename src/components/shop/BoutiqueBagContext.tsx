@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { buildFlyToHeaderBagArc, type FlyArc } from "@/lib/utils/fly-to-bag";
 
 export interface BagItem {
   id: string;
@@ -45,6 +46,11 @@ interface BoutiqueBagContextValue {
   bagPulseKey: number;
   toastMessage: string | null;
   triggerBagPulse: (label?: string) => void;
+  flyingArcs: FlyArc[];
+  launchFlyToBag: (
+    entries: Array<{ el: HTMLElement | null; image: string }>,
+    label?: string
+  ) => void;
   savedItems: SavedOutfit[];
   isSavedOpen: boolean;
   setIsSavedOpen: (open: boolean) => void;
@@ -63,6 +69,7 @@ export function BoutiqueBagProvider({ children }: { children: ReactNode }) {
   const [isSavedOpen, setIsSavedOpen] = useState(false);
   const [bagPulseKey, setBagPulseKey] = useState(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [flyingArcs, setFlyingArcs] = useState<FlyArc[]>([]);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -102,6 +109,33 @@ export function BoutiqueBagProvider({ children }: { children: ReactNode }) {
       toastTimerRef.current = setTimeout(() => {
         setToastMessage(null);
       }, 2400);
+    }
+  };
+
+  const launchFlyToBag = (
+    entries: Array<{ el: HTMLElement | null; image: string }>,
+    label?: string
+  ) => {
+    const arcs: FlyArc[] = [];
+    entries.forEach((entry, idx) => {
+      const arc = buildFlyToHeaderBagArc(
+        entry.el,
+        entry.image,
+        `fly-${Date.now()}-${idx}`,
+        idx * 0.08
+      );
+      if (arc) arcs.push(arc);
+    });
+
+    if (arcs.length > 0) {
+      setFlyingArcs((prev) => [...prev, ...arcs]);
+      setTimeout(() => triggerBagPulse(label), 520);
+      setTimeout(() => {
+        const ids = new Set(arcs.map((a) => a.id));
+        setFlyingArcs((prev) => prev.filter((a) => !ids.has(a.id)));
+      }, 950);
+    } else {
+      triggerBagPulse(label);
     }
   };
 
@@ -203,6 +237,8 @@ export function BoutiqueBagProvider({ children }: { children: ReactNode }) {
         bagPulseKey,
         toastMessage,
         triggerBagPulse,
+        flyingArcs,
+        launchFlyToBag,
         savedItems,
         isSavedOpen,
         setIsSavedOpen,

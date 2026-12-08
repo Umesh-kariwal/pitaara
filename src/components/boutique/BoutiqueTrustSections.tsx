@@ -31,11 +31,11 @@ const COMPARISON_ROWS = [
 const CLIENT_REVIEWS = [
   {
     name: "Ananya S.",
-    city: "Jaipur",
-    outfit: "Mehrunisa Wine Bridal Lehenga",
-    image: "/images/bridal-lehenga-1.jpg",
+    city: "Udaipur",
+    outfit: "Royal Udaipur Rajputi Poshak",
+    image: "/images/lookbook-rajputi-poshak.jpg",
     quote:
-      "The zardozi work is heirloom-level and Preet's team tailored the choli so perfectly over video call that zero alterations were needed.",
+      "Preet Kaur customized my mother's heirloom saree into a stunning Rajputi Poshak from scratch. The gota patti & fit were beyond dreams.",
   },
   {
     name: "Rhea K.",
@@ -186,6 +186,123 @@ export function ClientLoveSection() {
           <MessageCircle className="h-3.5 w-3.5 text-[var(--accent-burgundy)]" />
           Book Your Private Video Styling
         </a>
+      </div>
+    </section>
+  );
+}
+
+const FEATURED_CATEGORIES = [
+  {
+    count: "16 PIECES",
+    title: "RAJPUTI POSHAK",
+    href: "/shop?category=festive-lehengas",
+    image: "/images/lookbook-rajputi-poshak.jpg",
+  },
+  {
+    count: "20 PIECES",
+    title: "KURTAS & SUITS",
+    href: "/shop?category=kurta-sets",
+    image: "/images/lookbook-velvet-kurta.jpg",
+  },
+  {
+    count: "18 PIECES",
+    title: "SHARARA & CO-ORDS",
+    href: "/shop?category=sharara-sets",
+    image: "/images/lookbook-sharara-emerald.jpg",
+  },
+];
+
+export function CategoryFeatureTriptych() {
+  return (
+    <section className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
+      <div className="grid gap-4 md:grid-cols-3">
+        {FEATURED_CATEGORIES.map((item) => (
+          <Link
+            key={item.title}
+            href={item.href}
+            className="group relative aspect-[3/4] overflow-hidden rounded-3xl bg-[#241A15]"
+          >
+            <Image
+              src={item.image}
+              alt={item.title}
+              fill
+              sizes="(max-width: 768px) 100vw, 33vw"
+              className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#1B120E]/85 via-[#1B120E]/15 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 p-6 text-center text-[#FAF7F2]">
+              <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#E6D5B8]">
+                {item.count}
+              </p>
+              <h3 className="mt-1 font-editorial text-3xl uppercase tracking-wide">
+                {item.title}
+              </h3>
+              <span className="mt-2 inline-block border-b border-[#FAF7F2]/70 pb-0.5 text-[11px] font-semibold uppercase tracking-[0.18em]">
+                Shop Now
+              </span>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const COMMUNITY_LOOKS = [
+  { src: "/images/lookbook-rajputi-poshak.jpg", href: "/shop?category=festive-lehengas" },
+  { src: "/images/bridal-lehenga-1.jpg", href: "/shop?category=bridal-lehengas" },
+  { src: "/images/lookbook-sharara-emerald.jpg", href: "/shop?category=sharara-sets" },
+  { src: "/images/lookbook-indowestern-ivory.jpg", href: "/shop?category=indo-western" },
+  { src: "/images/lookbook-velvet-kurta.jpg", href: "/shop?category=kurta-sets" },
+  { src: "/images/saree-banarasi-1.jpg", href: "/shop?category=banarasi-sarees" },
+  { src: "/images/rose-organza-1.jpg", href: "/shop?category=organza-sarees" },
+];
+
+export function PitaaraStyleGallery() {
+  return (
+    <section className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mb-5 flex items-end justify-between gap-4">
+        <div>
+          <h2 className="font-editorial text-2xl text-[var(--text-espresso)] sm:text-3xl">
+            #PitaaraByPreetStyle
+          </h2>
+          <p className="mt-0.5 text-xs text-[var(--text-umber)]">
+            Real looks in Pitaara by Preet. Tag{" "}
+            <a
+              href="https://instagram.com/pitaara_by_preet"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[var(--accent-burgundy)] hover:underline"
+            >
+              @pitaara_by_preet
+            </a>{" "}
+            to be featured
+          </p>
+        </div>
+        <Link
+          href="/shop"
+          className="shrink-0 text-xs font-medium underline underline-offset-4 text-[var(--text-espresso)] hover:text-[var(--accent-burgundy)]"
+        >
+          View all
+        </Link>
+      </div>
+
+      <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {COMMUNITY_LOOKS.map((look, i) => (
+          <Link
+            key={look.src}
+            href={look.href}
+            className="group relative aspect-[3/4] w-[170px] shrink-0 snap-start overflow-hidden rounded-2xl bg-[var(--bg-cream)] sm:w-[210px]"
+          >
+            <Image
+              src={look.src}
+              alt={`Pitaara style ${i + 1}`}
+              fill
+              sizes="210px"
+              className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+            />
+          </Link>
+        ))}
       </div>
     </section>
   );

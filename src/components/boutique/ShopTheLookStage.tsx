@@ -5,7 +5,6 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, RotateCw } from "lucide-react";
 import { useBoutiqueBag } from "@/components/shop/BoutiqueBagContext";
-import { buildFlyToHeaderBagArc, type FlyArc } from "@/lib/utils/fly-to-bag";
 import { formatInr } from "@/lib/utils/format";
 
 interface LookPiece {
@@ -265,6 +264,45 @@ const CURATED_LOOKS: EditorialLook[] = [
     ],
   },
   {
+    id: "look-rajputi-poshak",
+    title: "Royal Udaipur Rajputi Poshak",
+    subtitle: "THREE PIECES • KURTI-KANCHALI, GHAGHRA & ODHNI",
+    frontImage: "/images/lookbook-rajputi-poshak.jpg",
+    backImage: "/images/studio/model-lehenga-back-v2.jpg",
+    pieces: [
+      {
+        id: "look-poshak-ghaghra-piece",
+        name: "Gota Patti Rajputi Ghaghra",
+        fabric: "Pure Satin Silk • Antique Kiran Border",
+        priceInr: 42000,
+        sizes: ["XS", "S", "M", "L", "Custom"],
+        image: "/images/studio/piece-wine-skirt-v2.jpg",
+        hookOffsetClass: "-translate-y-2",
+        category: "Rajputi Poshak",
+      },
+      {
+        id: "look-poshak-kanchali-piece",
+        name: "Handcrafted Kurti & Kanchali",
+        fabric: "Pure Tissue Silk • Zardozi & Resham",
+        priceInr: 18500,
+        sizes: ["XS", "S", "M", "L", "Custom"],
+        image: "/images/studio/piece-wine-choli-v2.jpg",
+        hookOffsetClass: "-translate-y-2",
+        category: "Rajputi Poshak",
+      },
+      {
+        id: "look-poshak-odhni-piece",
+        name: "Sheer Kiran-Edged Odhni",
+        fabric: "Pure Georgette • Hand-Tacked Gota",
+        priceInr: 14500,
+        sizes: ["2.5m", "3.0m"],
+        image: "/images/studio/piece-wine-veil-v2.jpg",
+        hookOffsetClass: "-translate-y-1",
+        category: "Trousseau & Dupattas",
+      },
+    ],
+  },
+  {
     id: "look-velvet-kurta",
     title: "Shahi Plum Velvet Kurta Suit",
     subtitle: "THREE PIECES • KURTA, SALWAR & DUPATTA",
@@ -315,14 +353,13 @@ export function ShopTheLookStage({
   );
   const [isBackView, setIsBackView] = useState(false);
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
-  const [flyingPieces, setFlyingPieces] = useState<FlyArc[]>([]);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const pieceRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const wheelCooldownRef = useRef<number>(0);
   const dragStartX = useRef<number | null>(null);
 
-  const { addItem, addMany, hasItem, triggerBagPulse } = useBoutiqueBag();
+  const { addItem, addMany, hasItem, launchFlyToBag } = useBoutiqueBag();
 
   const currentLook = CURATED_LOOKS[lookIndex];
   const prevLook =
@@ -343,28 +380,13 @@ export function ShopTheLookStage({
   };
 
   const flyToTopBag = (addedTitle: string, piecesToFly: LookPiece[]) => {
-    const flights: FlyArc[] = [];
-    piecesToFly.forEach((piece, idx) => {
-      const arc = buildFlyToHeaderBagArc(
-        pieceRefs.current[piece.id] ?? null,
-        piece.image,
-        `${piece.id}-${Date.now()}-${idx}`,
-        idx * 0.09
-      );
-      if (arc) flights.push(arc);
-    });
-
-    if (flights.length > 0) {
-      setFlyingPieces(flights);
-      setTimeout(() => {
-        triggerBagPulse(`Added: ${addedTitle}`);
-      }, 480);
-      setTimeout(() => {
-        setFlyingPieces([]);
-      }, 900);
-    } else {
-      triggerBagPulse(`Added: ${addedTitle}`);
-    }
+    launchFlyToBag(
+      piecesToFly.map((piece) => ({
+        el: pieceRefs.current[piece.id] ?? null,
+        image: piece.image,
+      })),
+      `Added: ${addedTitle}`
+    );
   };
 
   const handleAddPiece = (piece: LookPiece) => {
@@ -416,44 +438,6 @@ export function ShopTheLookStage({
         ref={stageRef}
         className="relative grid w-full overflow-hidden rounded-3xl bg-[#FFFFFF] lg:grid-cols-12"
       >
-        {/* Parabolic Fly-Into-Header-Bag Animation (Hanger -> Top Navbar Bag) */}
-        <AnimatePresence>
-          {flyingPieces.map((fp) => (
-            <motion.div
-              key={fp.id}
-              initial={{
-                x: fp.startX,
-                y: fp.startY,
-                scale: 1,
-                opacity: 1,
-                rotate: 0,
-              }}
-              animate={{
-                x: [fp.startX, fp.midX, fp.endX],
-                y: [fp.startY, fp.midY, fp.endY],
-                scale: [1, 0.72, 0.22],
-                opacity: [1, 0.96, 0],
-                rotate: [0, -8, 6],
-              }}
-              exit={{ opacity: 0 }}
-              transition={{
-                duration: 0.56,
-                delay: fp.delay ?? 0,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="pointer-events-none fixed left-0 top-0 z-[120] h-24 w-20 will-change-transform"
-            >
-              <Image
-                src={fp.image}
-                alt="Adding garment to bag"
-                fill
-                sizes="80px"
-                className="object-contain mix-blend-multiply brightness-[1.09] contrast-[1.05]"
-              />
-            </motion.div>
-          ))}
-        </AnimatePresence>
-
         {/* LEFT: Seamless Pure White Studio Model Stage */}
         <div
           onWheel={handleWheelSwitch}

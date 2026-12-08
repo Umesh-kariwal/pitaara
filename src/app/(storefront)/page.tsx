@@ -5,7 +5,9 @@ import { ArrowRight, MessageCircle, Scissors, ShieldCheck, Sparkles } from "luci
 export const dynamic = "force-dynamic";
 import { AtelierRail } from "@/components/boutique/AtelierRail";
 import {
+  CategoryFeatureTriptych,
   ClientLoveSection,
+  PitaaraStyleGallery,
   WhyChoosePitaara,
 } from "@/components/boutique/BoutiqueTrustSections";
 import { EditorialHero } from "@/components/boutique/EditorialHero";
@@ -160,9 +162,13 @@ export default async function HomePage() {
       {/* 5. INTERACTIVE BOUTIQUE RAIL WITH WOODEN HANGERS */}
       <AtelierRail products={products} categories={categories} />
 
-      {/* 6. WHY CHOOSE PITAARA + CLIENT REVIEWS (TRUST & SOCIAL PROOF TOGETHER) */}
+      {/* 5.5 FEATURED CATEGORY TRIPTYCH (POSHAK • KURTAS • SHARARAS) */}
+      <CategoryFeatureTriptych />
+
+      {/* 6. WHY CHOOSE PITAARA + CLIENT REVIEWS + #PitaaraByPreetStyle */}
       <WhyChoosePitaara />
       <ClientLoveSection />
+      <PitaaraStyleGallery />
 
       {/* 5. BESPOKE & RENTALS — VISUAL 2-CARD SHOWCASE */}
       <section className="mx-auto max-w-[1440px] px-4 pt-14 sm:px-6 lg:px-8">

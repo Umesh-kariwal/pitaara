@@ -8,6 +8,13 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 const HERO_SLIDES = [
   {
+    src: "/images/lookbook-rajputi-poshak.jpg",
+    eyebrow: "Udaipur Signature • Royal Rajputi Poshak",
+    title: "The Rajputi Poshak",
+    ctaHref: "/shop?category=festive-lehengas",
+    ctaLabel: "Shop Poshak",
+  },
+  {
     src: "/images/bridal-lehenga-1.jpg",
     eyebrow: "Bridal Couture • Handcrafted Zardozi",
     title: "The Royal Trousseau",
@@ -91,7 +98,7 @@ export function EditorialHero() {
         <div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto flex max-w-[1440px] items-end justify-between px-8 pb-10">
           <div>
             <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-[#E6D5B8]">
-              Jaipur Atelier • Handcrafted Bridal &amp; Festive Couture
+              Udaipur Atelier • Royal Poshak, Bridal &amp; Custom Couture
             </p>
             <h1 className="mt-2 font-editorial text-5xl uppercase tracking-wide text-[#FAF7F2] lg:text-6xl">
               The Royal Trousseau Edit
