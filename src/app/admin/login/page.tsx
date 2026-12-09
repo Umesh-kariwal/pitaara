@@ -1,13 +1,12 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Lock } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") || "/admin";
 
@@ -31,8 +30,7 @@ function LoginForm() {
         setLoading(false);
         return;
       }
-      router.push(nextPath);
-      router.refresh();
+      window.location.href = nextPath;
     } catch {
       setError("Network error. Please try again.");
       setLoading(false);

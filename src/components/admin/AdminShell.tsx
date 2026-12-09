@@ -44,6 +44,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const isActive = (href: string) =>
     href === "/admin" ? pathname === "/admin" : pathname?.startsWith(href);
 
+  if (pathname === "/admin/login") {
+    return <>{children}</>;
+  }
+
   return (
     <div className="min-h-screen bg-[var(--bg-ivory)] text-[var(--text-espresso)]">
       {/* Mobile Top Header */}

@@ -1,8 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, MessageCircle, Star, X } from "lucide-react";
+import { Check, MessageCircle, Scissors, Sparkles, Star, X } from "lucide-react";
 import { BOUTIQUE_WHATSAPP_BASE_URL } from "@/lib/utils/whatsapp";
 
 const COMPARISON_ROWS = [
@@ -305,6 +306,196 @@ export function PitaaraStyleGallery() {
           </Link>
         ))}
       </div>
+    </section>
+  );
+}
+
+const HIRING_ROLES = [
+  "Stitching & Tailoring",
+  "Designing New Styles",
+  "Handmade Pouches & Accessories",
+  "Fabric Handling & Boutique Assistance",
+  "Jewellery & Styling",
+];
+
+export function WeAreHiringSection() {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [role, setRole] = useState(HIRING_ROLES[0]);
+  const [note, setNote] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleApply = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !phone.trim()) return;
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "hiring",
+          customerName: name.trim(),
+          phone: phone.trim(),
+          referenceItemName: role,
+          message: note.trim() || `Application for ${role}`,
+        }),
+      });
+      if (res.ok) {
+        setSubmitted(true);
+        setName("");
+        setPhone("");
+        setNote("");
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <section className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
+      <div className="overflow-hidden rounded-3xl border border-[var(--border-hairline)] bg-gradient-to-br from-[#FAF7F2] via-[#FFFFFF] to-[#F3EDE3] p-6 sm:p-10">
+        <div className="grid items-center gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <p className="eyebrow-label mb-1">
+              Learn • Create • Earn With Preet
+            </p>
+            <h2 className="font-editorial text-3xl text-[var(--text-espresso)] sm:text-4xl">
+              We Are Hiring — Join Our Atelier
+            </h2>
+            <p className="mt-2 max-w-xl text-xs leading-relaxed text-[var(--text-umber)] sm:text-sm">
+              Be a part of PITAARA by PREET in Udaipur. Whether you craft
+              couture stitches, handmade potli pouches, or style clients,
+              we&apos;d love to meet you.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {HIRING_ROLES.map((r) => (
+                <span
+                  key={r}
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[#FFFFFF] px-3 py-1 text-[11px] text-[var(--text-espresso)]"
+                >
+                  <Scissors className="h-3 w-3 text-[var(--accent-burgundy)]" />
+                  {r}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col items-start gap-3 lg:col-span-5 lg:items-end">
+            <button
+              type="button"
+              onClick={() => {
+                setSubmitted(false);
+                setOpen(true);
+              }}
+              className="inline-flex items-center gap-2 rounded-full bg-[#241A15] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#FAF7F2] transition-colors hover:bg-[var(--accent-burgundy)] active:scale-95"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#E6D5B8]" />
+              Apply to Join Team
+            </button>
+            <p className="text-[11px] text-[var(--text-muted)]">
+              Applications go directly to Preet Kaur&apos;s Owner Studio.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {open && (
+        <div
+          className="fixed inset-0 z-[115] flex items-center justify-center bg-[#241A15]/45 p-4 backdrop-blur-xs"
+          onClick={() => setOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl bg-[#FAF7F2] p-6 shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+              <div>
+                <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--accent-gold)]">
+                  PITAARA Careers
+                </p>
+                <h3 className="font-editorial text-2xl text-[var(--text-espresso)]">
+                  Join Preet&apos;s Team
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close application form"
+                className="rounded-full bg-[#FFFFFF] p-2"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {submitted ? (
+              <div className="py-8 text-center">
+                <p className="font-editorial text-2xl text-[var(--text-espresso)]">
+                  Application Received
+                </p>
+                <p className="mt-2 text-xs text-[var(--text-umber)]">
+                  Thank you! Your application has been sent directly to
+                  Preet&apos;s Owner Studio.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="mt-5 rounded-full bg-[#241A15] px-6 py-2.5 text-xs uppercase tracking-[0.16em] text-[#FAF7F2]"
+                >
+                  Done
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleApply} className="mt-4 space-y-3.5">
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Your Full Name"
+                  className="w-full rounded-xl border border-[var(--border-hairline)] bg-[#FFFFFF] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent-burgundy)]"
+                />
+                <input
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="Phone / WhatsApp Number"
+                  className="w-full rounded-xl border border-[var(--border-hairline)] bg-[#FFFFFF] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent-burgundy)]"
+                />
+                <select
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                  aria-label="Select Role"
+                  className="w-full rounded-xl border border-[var(--border-hairline)] bg-[#FFFFFF] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent-burgundy)]"
+                >
+                  {HIRING_ROLES.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+                <textarea
+                  rows={3}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="Briefly share your skills or experience..."
+                  className="w-full rounded-xl border border-[var(--border-hairline)] bg-[#FFFFFF] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent-burgundy)]"
+                />
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full rounded-full bg-[var(--accent-burgundy)] py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#FAF7F2] disabled:opacity-60"
+                >
+                  {submitting ? "Sending..." : "Submit Application"}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

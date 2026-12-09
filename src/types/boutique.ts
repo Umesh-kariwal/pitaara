@@ -84,7 +84,12 @@ export interface RentalItem {
   isFeatured: boolean;
 }
 
-export type EnquiryType = "product" | "custom_design" | "rental" | "general";
+export type EnquiryType =
+  | "product"
+  | "custom_design"
+  | "rental"
+  | "general"
+  | "hiring";
 export type EnquiryStatus = "new" | "in_discussion" | "resolved";
 
 export interface Enquiry {

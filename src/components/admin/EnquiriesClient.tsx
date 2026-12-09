@@ -11,6 +11,7 @@ const TYPE_LABEL: Record<EnquiryType, string> = {
   rental: "Rental",
   product: "Product",
   general: "General",
+  hiring: "Hiring Application",
 };
 
 export function EnquiriesClient({
@@ -26,10 +27,15 @@ export function EnquiriesClient({
       ? enquiries
       : enquiries.filter((e) => e.status === filter);
 
-  const updateStatus = (id: string, status: EnquiryStatus) => {
+  const updateStatus = async (id: string, status: EnquiryStatus) => {
     setEnquiries((prev) =>
       prev.map((e) => (e.id === id ? { ...e, status } : e))
     );
+    await fetch("/api/admin/enquiries", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, status }),
+    });
   };
 
   return (

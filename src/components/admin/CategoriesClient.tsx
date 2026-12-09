@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Check, ImagePlus, Pencil, Plus, Trash2, X } from "lucide-react";
 import { slugify } from "@/lib/utils/format";
 import type { Category } from "@/types/boutique";
 
@@ -14,9 +14,11 @@ export function CategoriesClient({
 }) {
   const router = useRouter();
   const [categories, setCategories] = useState<Category[]>(initialCategories);
+  const [showAddForm, setShowAddForm] = useState(false);
   const [newName, setNewName] = useState("");
   const [newDesc, setNewDesc] = useState("");
   const [newImage, setNewImage] = useState("/images/lookbook-coord-vest.jpg");
+  const [uploadingImg, setUploadingImg] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const [editDesc, setEditDesc] = useState("");
@@ -38,13 +40,24 @@ export function CategoriesClient({
     onDone: (url: string) => void
   ) => {
     if (!file) return;
-    const form = new FormData();
-    form.append("file", file);
-    form.append("folder", "pitaara/categories");
-    const res = await fetch("/api/upload", { method: "POST", body: form });
-    if (res.ok) {
-      const data = (await res.json()) as { url: string };
+    setUploadingImg(true);
+    setFeedback(null);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("folder", "pitaara/categories");
+      const res = await fetch("/api/upload", { method: "POST", body: form });
+      const data = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !data.url) {
+        setFeedback(data.error || "Image upload failed. Please try again.");
+        return;
+      }
       onDone(data.url);
+      setFeedback("Cover photo uploaded.");
+    } catch {
+      setFeedback("Network error while uploading image.");
+    } finally {
+      setUploadingImg(false);
     }
   };
 
@@ -66,7 +79,8 @@ export function CategoriesClient({
       setCategories((prev) => [...prev, item]);
       setNewName("");
       setNewDesc("");
-      setFeedback(`Category "${item.name}" is now live on the storefront.`);
+      setShowAddForm(false);
+      setFeedback(`Category "${item.name}" added and live on the website.`);
     } catch {
       setFeedback("Could not save category.");
     } finally {
@@ -122,14 +136,23 @@ export function CategoriesClient({
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div className="pb-5 hairline-b">
-        <h1 className="font-editorial text-3xl text-[var(--text-espresso)]">
-          Categories
-        </h1>
-        <p className="mt-1 text-xs text-[var(--text-muted)]">
-          Add, edit, hide, or delete categories—changes update the public header
-          and shop immediately.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3 pb-5 hairline-b">
+        <div>
+          <h1 className="font-editorial text-3xl text-[var(--text-espresso)]">
+            Categories
+          </h1>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
+            Manage categories shown in the storefront header and shop filters.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowAddForm((prev) => !prev)}
+          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-burgundy)] px-5 py-2.5 text-xs uppercase tracking-[0.16em] text-[#FAF7F2]"
+        >
+          {showAddForm ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+          {showAddForm ? "Close" : "Add Category"}
+        </button>
       </div>
 
       {feedback && (
@@ -138,52 +161,64 @@ export function CategoriesClient({
         </div>
       )}
 
-      <form
-        onSubmit={handleAdd}
-        className="space-y-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5"
-      >
-        <p className="text-xs uppercase tracking-[0.16em] text-[var(--text-umber)]">
-          Add New Category
-        </p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <input
-            type="text"
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            placeholder="Category name (e.g., Resort Co-ords)"
-            required
-            className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-ivory)] px-3.5 py-2.5 text-sm focus:border-[var(--accent-burgundy)] focus:outline-none"
-          />
-          <input
-            type="text"
-            value={newDesc}
-            onChange={(e) => setNewDesc(e.target.value)}
-            placeholder="Short description (optional)"
-            className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-ivory)] px-3.5 py-2.5 text-sm focus:border-[var(--accent-burgundy)] focus:outline-none"
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="cursor-pointer rounded-full border border-[var(--border-hairline)] bg-[#FFFFFF] px-4 py-2 text-xs text-[var(--text-espresso)] hover:border-[var(--accent-burgundy)]">
-            Upload Cover Photo
+      {showAddForm && (
+        <form
+          onSubmit={handleAdd}
+          className="space-y-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5"
+        >
+          <p className="text-xs uppercase tracking-[0.16em] text-[var(--text-umber)]">
+            New Category
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
             <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) =>
-                handleImageUpload(e.target.files?.[0], setNewImage)
-              }
+              type="text"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder="Category name (e.g., Resort Co-ords)"
+              required
+              className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-ivory)] px-3.5 py-2.5 text-sm focus:border-[var(--accent-burgundy)] focus:outline-none"
             />
-          </label>
-          <button
-            type="submit"
-            disabled={saving}
-            className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-burgundy)] px-5 py-2.5 text-xs uppercase tracking-[0.18em] text-[#FAF7F2] disabled:opacity-60"
-          >
-            <Plus className="h-4 w-4" />
-            {saving ? "Saving..." : "Add Category"}
-          </button>
-        </div>
-      </form>
+            <input
+              type="text"
+              value={newDesc}
+              onChange={(e) => setNewDesc(e.target.value)}
+              placeholder="Short description (optional)"
+              className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-ivory)] px-3.5 py-2.5 text-sm focus:border-[var(--accent-burgundy)] focus:outline-none"
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative h-12 w-12 overflow-hidden rounded-full border border-[var(--border-hairline)] bg-[var(--bg-cream)]">
+              <Image
+                src={newImage}
+                alt="Category cover preview"
+                fill
+                sizes="48px"
+                className="object-cover object-top"
+              />
+            </div>
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[#FFFFFF] px-4 py-2 text-xs text-[var(--text-espresso)] hover:border-[var(--accent-burgundy)]">
+              <ImagePlus className="h-3.5 w-3.5" />
+              {uploadingImg ? "Uploading..." : "Change Cover Photo"}
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) =>
+                  handleImageUpload(e.target.files?.[0], setNewImage)
+                }
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={saving || uploadingImg}
+              className="inline-flex items-center gap-2 rounded-full bg-[#241A15] px-5 py-2.5 text-xs uppercase tracking-[0.18em] text-[#FAF7F2] disabled:opacity-60"
+            >
+              <Check className="h-4 w-4" />
+              {saving ? "Saving..." : "Save Category"}
+            </button>
+          </div>
+        </form>
+      )}
 
       <div className="space-y-3">
         {categories.map((cat) => {
@@ -193,7 +228,7 @@ export function CategoriesClient({
               key={cat.id}
               className="flex flex-col justify-between gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4 sm:flex-row sm:items-center"
             >
-              <div className="flex items-center gap-3 min-w-0 flex-1">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
                 {cat.image && (
                   <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[var(--bg-cream)]">
                     <Image

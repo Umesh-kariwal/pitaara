@@ -43,42 +43,6 @@ export default async function AdminOverviewPage() {
         </Link>
       </div>
 
-      {/* Quick 3-Step Guide for Preet */}
-      <div className="rounded-2xl border border-[var(--border-hairline)] bg-[#FFFFFF] p-5">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-gold)]">
-          Quick Guide • Private Owner Portal
-        </p>
-        <div className="mt-3 grid gap-3 text-xs text-[var(--text-umber)] sm:grid-cols-3">
-          <div className="rounded-xl bg-[#FAF7F2] p-3">
-            <span className="font-semibold text-[var(--text-espresso)]">
-              1. Upload Photos
-            </span>
-            <p className="mt-1">
-              Tap <strong>Add New Outfit</strong> to upload studio model &amp;
-              white-background hanger pieces straight to Cloudinary.
-            </p>
-          </div>
-          <div className="rounded-xl bg-[#FAF7F2] p-3">
-            <span className="font-semibold text-[var(--text-espresso)]">
-              2. Price &amp; Sizes
-            </span>
-            <p className="mt-1">
-              Choose category, INR price, sizes (XS–XL or Custom Fit), and
-              availability status.
-            </p>
-          </div>
-          <div className="rounded-xl bg-[#FAF7F2] p-3">
-            <span className="font-semibold text-[var(--text-espresso)]">
-              3. Publish Live
-            </span>
-            <p className="mt-1">
-              Hit <strong>Publish Outfit</strong> — it saves to Neon PostgreSQL
-              and goes live on PITAARA immediately.
-            </p>
-          </div>
-        </div>
-      </div>
-
       {/* Calm Summary Cards (No noisy charts) */}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6">

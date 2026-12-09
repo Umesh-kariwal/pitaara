@@ -8,6 +8,7 @@ import {
   CategoryFeatureTriptych,
   ClientLoveSection,
   PitaaraStyleGallery,
+  WeAreHiringSection,
   WhyChoosePitaara,
 } from "@/components/boutique/BoutiqueTrustSections";
 import { EditorialHero } from "@/components/boutique/EditorialHero";
@@ -165,9 +166,10 @@ export default async function HomePage() {
       {/* 5.5 FEATURED CATEGORY TRIPTYCH (POSHAK • KURTAS • SHARARAS) */}
       <CategoryFeatureTriptych />
 
-      {/* 6. WHY CHOOSE PITAARA + CLIENT REVIEWS + #PitaaraByPreetStyle */}
+      {/* 6. WHY CHOOSE PITAARA + CLIENT REVIEWS + WE ARE HIRING + #PitaaraByPreetStyle */}
       <WhyChoosePitaara />
       <ClientLoveSection />
+      <WeAreHiringSection />
       <PitaaraStyleGallery />
 
       {/* 5. BESPOKE & RENTALS — VISUAL 2-CARD SHOWCASE */}

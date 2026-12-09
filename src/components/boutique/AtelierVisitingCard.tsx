@@ -33,6 +33,14 @@ export function AtelierVisitingCard({ brand }: AtelierVisitingCardProps) {
       .catch(() => {});
   }, []);
 
+  // Customer-psychology reveal: show luxury front for 1.2s, then smoothly flip once to contact back
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setFlipped(true);
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, []);
+
   const handlePrintTwoPagePdf = () => {
     const win = window.open("", "_blank", "width=900,height=700");
     if (!win) return;
@@ -47,7 +55,7 @@ export function AtelierVisitingCard({ brand }: AtelierVisitingCardProps) {
   <title>${brand.brandName} — Visiting Card (Front & Back)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     @page { size: A4 portrait; margin: 0; }
     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -68,11 +76,11 @@ export function AtelierVisitingCard({ brand }: AtelierVisitingCardProps) {
       border-radius: 4mm;
       overflow: hidden;
       position: relative;
-      box-shadow: 0 10px 28px rgba(36,26,21,0.16);
+      box-shadow: 0 10px 28px rgba(36,26,21,0.14);
     }
     .front {
-      background: linear-gradient(135deg, #241A15 0%, #3A1620 55%, #241A15 100%);
-      color: #FAF7F2;
+      background: radial-gradient(circle at 20% 20%, #FFFDF9 0%, #FAF7F2 55%, #F0E6D8 100%);
+      color: #241A15;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -82,47 +90,61 @@ export function AtelierVisitingCard({ brand }: AtelierVisitingCardProps) {
     }
     .frame-gold {
       position: absolute;
-      inset: 3mm;
-      border: 0.35mm solid rgba(201,179,130,0.55);
+      inset: 2.8mm;
+      border: 0.35mm solid rgba(166,137,82,0.55);
       border-radius: 2.5mm;
       pointer-events: none;
     }
-    .monogram {
-      width: 12mm;
-      height: 12mm;
-      border: 0.4mm solid #C9B382;
-      border-radius: 50%;
+    .frame-inner {
+      position: absolute;
+      inset: 4mm;
+      border: 0.2mm solid rgba(94,29,40,0.18);
+      border-radius: 2mm;
+      pointer-events: none;
+    }
+    .logo-badge {
+      width: 11mm;
+      height: 11mm;
+      border-radius: 2.6mm;
+      background: #5E1D28;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 6.5mm;
-      color: #E6D5B8;
       margin-bottom: 2.5mm;
+      box-shadow: 0 2mm 4mm rgba(94,29,40,0.2);
     }
     .brand-title {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 7.5mm;
-      letter-spacing: 0.22em;
-      font-weight: 500;
+      font-size: 8mm;
+      letter-spacing: 0.24em;
+      font-weight: 600;
+      color: #241A15;
       margin: 0;
     }
     .brand-sub {
-      font-size: 2.6mm;
-      letter-spacing: 0.32em;
-      color: #C9B382;
-      margin-top: 1mm;
+      font-size: 2.4mm;
+      letter-spacing: 0.36em;
+      color: #A68952;
+      margin-top: 0.8mm;
       text-transform: uppercase;
+      font-weight: 600;
+    }
+    .divider {
+      width: 14mm;
+      height: 0.25mm;
+      background: linear-gradient(90deg, transparent, #A68952, transparent);
+      margin: 2.4mm auto;
     }
     .brand-tag {
-      font-size: 2.2mm;
-      letter-spacing: 0.12em;
-      color: rgba(250,247,242,0.78);
-      margin-top: 3mm;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 3mm;
+      color: #5C4D44;
+      margin: 0;
       max-width: 72mm;
     }
     .back {
-      background: #FAF7F2;
+      background: linear-gradient(135deg, #FAF7F2 0%, #F5EFE6 100%);
       color: #241A15;
       padding: 5.5mm 6mm;
       display: flex;
@@ -188,9 +210,16 @@ export function AtelierVisitingCard({ brand }: AtelierVisitingCardProps) {
   <div class="sheet">
     <div class="card front">
       <div class="frame-gold"></div>
-      <div class="monogram">P</div>
+      <div class="frame-inner"></div>
+      <div class="logo-badge">
+        <svg viewBox="0 0 40 40" width="24" height="24" fill="none">
+          <path d="M10 33V17a10 10 0 0 1 20 0v16" stroke="#E6D5B8" stroke-width="1.6" />
+          <path d="M17 28V15h4.5a4 4 0 0 1 0 8H17" stroke="#FAF7F2" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </div>
       <p class="brand-title">PITAARA</p>
       <p class="brand-sub">BY PREET</p>
+      <div class="divider"></div>
       <p class="brand-tag">${brand.tagline}</p>
     </div>
   </div>
@@ -212,7 +241,7 @@ export function AtelierVisitingCard({ brand }: AtelierVisitingCardProps) {
       </div>
       <div class="qr-box">
         ${qrDataUrl ? `<img src="${qrDataUrl}" alt="PITAARA QR" />` : ""}
-        <p class="qr-cap">Scan Boutique</p>
+        <p class="qr-cap">Scan Atelier</p>
       </div>
     </div>
   </div>
@@ -226,7 +255,7 @@ export function AtelierVisitingCard({ brand }: AtelierVisitingCardProps) {
 
   return (
     <div className="space-y-4">
-      {/* Interactive 3D Flip Card (Tap/Click anywhere on card — Zero visible flip labels) */}
+      {/* Interactive 3D Flip Card — Auto-flips once to Back after 1.2s, then toggles silently on tap */}
       <div
         onClick={() => setFlipped((prev) => !prev)}
         role="button"
@@ -242,35 +271,48 @@ export function AtelierVisitingCard({ brand }: AtelierVisitingCardProps) {
       >
         <motion.div
           animate={{ rotateY: flipped ? 180 : 0 }}
-          transition={{ type: "spring", stiffness: 220, damping: 24 }}
+          transition={{ type: "spring", stiffness: 160, damping: 22 }}
           style={{ transformStyle: "preserve-3d" }}
           className="relative aspect-[1.68/1] w-full"
         >
-          {/* FRONT SIDE */}
+          {/* FRONT SIDE — Luxury Ivory Silk, Gold Double Filigree & Exact Website BrandLogo */}
           <div
             style={{ backfaceVisibility: "hidden" }}
-            className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#241A15] via-[#3A1620] to-[#241A15] p-6 text-center text-[#FAF7F2] shadow-xl"
+            className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#FFFDF9] via-[#FAF7F2] to-[#EFE4D4] p-6 text-center text-[#241A15] shadow-xl"
           >
-            <div className="pointer-events-none absolute inset-3 rounded-xl border border-[#C9B382]/50" />
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-[#C9B382]/80 bg-[#241A15]/60">
+            <div className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#A68952]/55" />
+            <div className="pointer-events-none absolute inset-4 rounded-lg border border-[#5E1D28]/15" />
+
+            {/* Exact PITAARA Burgundy Arch Logo Badge */}
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#5E1D28] shadow-md">
               <svg
                 viewBox="0 0 40 40"
-                className="h-7 w-7 text-[#E6D5B8]"
+                className="h-7 w-7"
                 fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
+                aria-hidden="true"
               >
-                <path d="M10 33V17a10 10 0 0 1 20 0v16" />
-                <path d="M17 28V15h4.5a4 4 0 0 1 0 8H17" />
+                <path
+                  d="M10 33V17a10 10 0 0 1 20 0v16"
+                  stroke="#E6D5B8"
+                  strokeWidth="1.6"
+                />
+                <path
+                  d="M17 28V15h4.5a4 4 0 0 1 0 8H17"
+                  stroke="#FAF7F2"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
               </svg>
             </div>
-            <p className="font-editorial text-3xl tracking-[0.22em] text-[#FAF7F2]">
+
+            <p className="font-editorial text-3xl font-semibold tracking-[0.24em] text-[#241A15]">
               PITAARA
             </p>
-            <p className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.34em] text-[#C9B382]">
+            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.36em] text-[var(--accent-gold)]">
               BY PREET
             </p>
-            <p className="mt-3 max-w-[260px] text-[10px] tracking-[0.12em] text-[#FAF7F2]/75">
+            <div className="my-2.5 h-[1px] w-16 bg-gradient-to-r from-transparent via-[#A68952] to-transparent" />
+            <p className="max-w-[270px] font-editorial text-sm italic text-[var(--text-umber)]">
               {brand.tagline}
             </p>
           </div>
@@ -281,9 +323,9 @@ export function AtelierVisitingCard({ brand }: AtelierVisitingCardProps) {
               backfaceVisibility: "hidden",
               transform: "rotateY(180deg)",
             }}
-            className="absolute inset-0 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-[#FAF7F2] p-5 text-[#241A15] shadow-xl sm:p-6"
+            className="absolute inset-0 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-br from-[#FAF7F2] to-[#F3ECE0] p-5 text-[#241A15] shadow-xl sm:p-6"
           >
-            <div className="pointer-events-none absolute inset-3 rounded-xl border border-[#C9B382]/55" />
+            <div className="pointer-events-none absolute inset-3 rounded-xl border border-[#C9B382]/60" />
 
             <div className="relative z-10 min-w-0 flex-1">
               <div className="flex items-center gap-3">
