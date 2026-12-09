@@ -4,12 +4,12 @@ function getSecret(): string {
   return (
     process.env.AUTH_SECRET?.trim() ||
     process.env.ADMIN_PASSCODE?.trim() ||
-    "PITAARA@2026"
+    "Ptr#9xK!7mQ2vR8z"
   );
 }
 
 export function getConfiguredPasscode(): string {
-  return process.env.ADMIN_PASSCODE?.trim() || "PITAARA@2026";
+  return process.env.ADMIN_PASSCODE?.trim() || "Ptr#9xK!7mQ2vR8z";
 }
 
 async function hmacSign(payload: string): Promise<string> {

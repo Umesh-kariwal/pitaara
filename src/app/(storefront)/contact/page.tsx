@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { Instagram, MapPin, MessageCircle, Clock } from "lucide-react";
+import { AtelierVisitingCard } from "@/components/boutique/AtelierVisitingCard";
 import { ContactEnquiryForm } from "@/components/forms/ContactEnquiryForm";
 import { getBrandSettings } from "@/lib/services/boutique.service";
-import {
-  BOUTIQUE_WHATSAPP_BASE_URL,
-  BOUTIQUE_WHATSAPP_NUMBER,
-} from "@/lib/utils/whatsapp";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Contact & Studio Appointments",
@@ -33,9 +32,11 @@ export default async function ContactPage() {
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-10 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-12">
-          {/* Contact Details */}
+          {/* Contact Details + 3D Atelier Visiting Card */}
           <div className="space-y-8 lg:col-span-5">
-            <div className="border border-[var(--border-hairline)] bg-[var(--bg-cream)] p-6 sm:p-8">
+            <AtelierVisitingCard brand={brand} />
+
+            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-cream)] p-6 sm:p-8">
               <p className="eyebrow-label mb-4">Direct Channels</p>
 
               <div className="space-y-6">
@@ -49,15 +50,15 @@ export default async function ContactPage() {
                       WhatsApp Concierge
                     </p>
                     <a
-                      href={BOUTIQUE_WHATSAPP_BASE_URL}
+                      href={brand.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-1 block font-editorial text-2xl text-[var(--text-espresso)] hover:text-[var(--accent-burgundy)]"
                     >
-                      {BOUTIQUE_WHATSAPP_NUMBER}
+                      {brand.whatsappNumber}
                     </a>
                     <a
-                      href={BOUTIQUE_WHATSAPP_BASE_URL}
+                      href={brand.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-1 inline-block text-xs uppercase tracking-[0.16em] text-[var(--accent-burgundy)] underline underline-offset-4"

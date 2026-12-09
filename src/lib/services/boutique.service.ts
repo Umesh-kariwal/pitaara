@@ -263,6 +263,15 @@ export async function upsertCollection(collection: Collection): Promise<Collecti
   return collection;
 }
 
+export async function deleteCollectionById(id: string): Promise<void> {
+  if (await ensureNeonReady()) {
+    const sql = getSql();
+    if (sql) {
+      await sql`DELETE FROM collections WHERE id = ${id}`;
+    }
+  }
+}
+
 export async function getRentalItems(): Promise<RentalItem[]> {
   if (await ensureNeonReady()) {
     const sql = getSql();
@@ -288,6 +297,15 @@ export async function upsertRentalItem(rental: RentalItem): Promise<RentalItem> 
     }
   }
   return rental;
+}
+
+export async function deleteRentalItemById(id: string): Promise<void> {
+  if (await ensureNeonReady()) {
+    const sql = getSql();
+    if (sql) {
+      await sql`DELETE FROM rental_items WHERE id = ${id}`;
+    }
+  }
 }
 
 export async function getEnquiries(): Promise<Enquiry[]> {

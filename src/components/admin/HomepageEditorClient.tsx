@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check } from "lucide-react";
@@ -15,6 +16,7 @@ export function HomepageEditorClient({
 }: {
   initialConfig: HomepageConfig;
 }) {
+  const router = useRouter();
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
 
   const {
@@ -39,10 +41,16 @@ export function HomepageEditorClient({
 
   const showAnnouncement = watch("showAnnouncement");
 
-  const onSubmit = (values: HomepageFormValues) => {
-    setSavedMsg(
-      `Homepage text validated for "${values.heroTitle}". Connect Neon PostgreSQL in Phase 2 to publish live changes.`
-    );
+  const onSubmit = async (values: HomepageFormValues) => {
+    const res = await fetch("/api/admin/homepage", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...initialConfig, ...values }),
+    });
+    if (res.ok) {
+      setSavedMsg(`Homepage configuration saved live to Neon PostgreSQL.`);
+      router.refresh();
+    }
   };
 
   return (

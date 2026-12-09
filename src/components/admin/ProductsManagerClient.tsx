@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Pencil, Plus, Search, Star, Trash2 } from "lucide-react";
 import { formatInr } from "@/lib/utils/format";
 import type { Product } from "@/types/boutique";
@@ -14,6 +15,7 @@ interface ProductsManagerClientProps {
 export function ProductsManagerClient({
   initialProducts,
 }: ProductsManagerClientProps) {
+  const router = useRouter();
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
@@ -34,21 +36,34 @@ export function ProductsManagerClient({
     });
   }, [products, search, statusFilter]);
 
-  const toggleFeatured = (id: string) => {
-    setProducts((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, isFeatured: !p.isFeatured } : p))
-    );
-    setFeedback("Featured status updated in preview.");
+  const toggleFeatured = async (id: string) => {
+    const target = products.find((p) => p.id === id);
+    if (!target) return;
+    const updated = { ...target, isFeatured: !target.isFeatured };
+    setProducts((prev) => prev.map((p) => (p.id === id ? updated : p)));
+    await fetch("/api/admin/products", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(updated),
+    });
+    router.refresh();
+    setFeedback(`"${target.name}" featured status saved.`);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!deleteTarget) return;
     const removedName = deleteTarget.name;
-    setProducts((prev) => prev.filter((p) => p.id !== deleteTarget.id));
-    setDeleteTarget(null);
-    setFeedback(
-      `"${removedName}" removed from preview. In production, unshared Cloudinary photos are queued for safe server-side deletion.`
+    const removedId = deleteTarget.id;
+    const res = await fetch(
+      `/api/admin/products/${encodeURIComponent(removedId)}`,
+      { method: "DELETE" }
     );
+    if (res.ok) {
+      setProducts((prev) => prev.filter((p) => p.id !== removedId));
+      setDeleteTarget(null);
+      router.refresh();
+      setFeedback(`"${removedName}" deleted from Neon PostgreSQL.`);
+    }
   };
 
   return (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check } from "lucide-react";
@@ -15,7 +16,9 @@ export function BrandSettingsClient({
 }: {
   initialSettings: BrandSettings;
 }) {
+  const router = useRouter();
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const {
     register,
@@ -34,10 +37,30 @@ export function BrandSettingsClient({
     },
   });
 
-  const onSubmit = (values: BrandFormValues) => {
-    setSavedMsg(
-      `Brand settings validated for ${values.brandName}. Connect Neon PostgreSQL in Phase 2 to persist across sessions.`
-    );
+  const onSubmit = async (values: BrandFormValues) => {
+    setSaving(true);
+    setSavedMsg(null);
+    try {
+      const payload: BrandSettings = {
+        ...initialSettings,
+        ...values,
+        whatsappUrl: `https://wa.me/${values.whatsappNumber.replace(/[^0-9]/g, "")}`,
+        instagramUrl: `https://instagram.com/${values.instagramHandle.replace(/^@/, "")}`,
+      };
+      const res = await fetch("/api/admin/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        setSavedMsg(
+          `Saved! Website contact & Preet's Visiting Card (including 2-page PDF) are now updated.`
+        );
+        router.refresh();
+      }
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -138,9 +161,10 @@ export function BrandSettingsClient({
 
         <button
           type="submit"
-          className="bg-[var(--accent-burgundy)] px-7 py-3.5 text-xs uppercase tracking-[0.2em] text-[#FAF7F2] hover:bg-[var(--accent-burgundy-hover)]"
+          disabled={saving}
+          className="rounded-full bg-[var(--accent-burgundy)] px-7 py-3.5 text-xs uppercase tracking-[0.2em] text-[#FAF7F2] hover:bg-[var(--accent-burgundy-hover)] disabled:opacity-60"
         >
-          Save Brand Settings
+          {saving ? "Saving..." : "Save Brand Settings"}
         </button>
       </form>
     </div>

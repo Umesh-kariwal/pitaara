@@ -140,6 +140,26 @@ export const MOCK_COLLECTIONS: Collection[] = [
     coverImage: "/images/saree-banarasi-1.jpg",
     isFeatured: true,
   },
+  {
+    id: "col-resort",
+    name: "Sunkissed Resort",
+    slug: "sunkissed-resort",
+    subtitle: "Handblock Co-ords & Wrap Dresses",
+    description:
+      "Effortless cotton-linen waistcoats, wide-leg trousers, and breezy floral wrap midis for modern wardrobes.",
+    coverImage: "/images/lookbook-coord-vest.jpg",
+    isFeatured: true,
+  },
+  {
+    id: "col-rajputana",
+    name: "Royal Rajputana",
+    slug: "royal-rajputana",
+    subtitle: "Udaipur Poshaks & Heritage Trousseau",
+    description:
+      "Authentic Rajputi Poshaks, kiran-edged odhnis, and custom saree-to-poshak commissions crafted in Udaipur.",
+    coverImage: "/images/lookbook-rajputi-poshak.jpg",
+    isFeatured: true,
+  },
 ];
 
 interface CatalogSeed {

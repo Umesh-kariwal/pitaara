@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -35,6 +35,22 @@ export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const logoTapRef = useRef<{ count: number; lastAt: number }>({
+    count: 0,
+    lastAt: 0,
+  });
+
+  const handleSecretLogoTap = (e: React.MouseEvent) => {
+    const now = Date.now();
+    const prev = logoTapRef.current;
+    const nextCount = now - prev.lastAt < 1800 ? prev.count + 1 : 1;
+    logoTapRef.current = { count: nextCount, lastAt: now };
+    if (nextCount >= 7) {
+      e.preventDefault();
+      logoTapRef.current = { count: 0, lastAt: 0 };
+      router.push("/admin");
+    }
+  };
   const [liveResults, setLiveResults] = useState<
     Array<{
       id: string;
@@ -138,8 +154,12 @@ export function SiteHeader() {
             })}
           </nav>
 
-          {/* Centered Bespoke Brand Logo */}
-          <Link href="/" aria-label="PITAARA by PREET Home">
+          {/* Centered Bespoke Brand Logo (7 quick taps -> Private Owner Studio) */}
+          <Link
+            href="/"
+            onClick={handleSecretLogoTap}
+            aria-label="PITAARA by PREET Home"
+          >
             <BrandLogo variant="header" />
           </Link>
 

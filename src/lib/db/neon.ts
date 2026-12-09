@@ -12,7 +12,7 @@ import {
 let cachedSql: NeonQueryFunction<false, false> | null = null;
 let initPromise: Promise<void> | null = null;
 
-const CATALOG_VERSION = "2026-12-09-v3";
+const CATALOG_VERSION = "2026-12-09-v4";
 
 export function hasDatabase(): boolean {
   return Boolean(process.env.DATABASE_URL?.trim());
@@ -159,6 +159,16 @@ export async function ensureNeonReady(): Promise<boolean> {
             await sql`
               INSERT INTO categories (id, sort_order, data)
               VALUES (${cat.id}, ${cat.displayOrder}, ${JSON.stringify(cat)}::jsonb)
+              ON CONFLICT (id) DO UPDATE SET sort_order = EXCLUDED.sort_order, data = EXCLUDED.data
+            `;
+          }
+
+          await sql`DELETE FROM collections`;
+          for (let i = 0; i < MOCK_COLLECTIONS.length; i += 1) {
+            const col = MOCK_COLLECTIONS[i];
+            await sql`
+              INSERT INTO collections (id, sort_order, data)
+              VALUES (${col.id}, ${i + 1}, ${JSON.stringify(col)}::jsonb)
               ON CONFLICT (id) DO UPDATE SET sort_order = EXCLUDED.sort_order, data = EXCLUDED.data
             `;
           }
