@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   getCategories,
   getCollections,
+  revalidateBoutiqueCache,
   upsertProduct,
 } from "@/lib/services/boutique.service";
 import type { MediaAsset, Product } from "@/types/boutique";
@@ -67,6 +68,7 @@ export async function POST(request: Request) {
     };
 
     const saved = await upsertProduct(product);
+    revalidateBoutiqueCache();
     return NextResponse.json({ product: saved });
   } catch (err) {
     console.error("[Admin Products POST]", err);

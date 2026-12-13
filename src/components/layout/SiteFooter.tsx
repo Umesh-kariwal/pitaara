@@ -4,8 +4,16 @@ import {
   BOUTIQUE_WHATSAPP_BASE_URL,
   BOUTIQUE_WHATSAPP_NUMBER,
 } from "@/lib/utils/whatsapp";
+import type { BrandSettings } from "@/types/boutique";
 
-export function SiteFooter() {
+export function SiteFooter({ brand }: { brand?: BrandSettings }) {
+  const whatsappUrl = brand?.whatsappUrl || BOUTIQUE_WHATSAPP_BASE_URL;
+  const whatsappNumber = brand?.whatsappNumber || BOUTIQUE_WHATSAPP_NUMBER;
+  const instagramHandle = brand?.instagramHandle || "@pitaara_by_preet";
+  const tagline =
+    brand?.tagline ||
+    "Hand-embroidered Indian couture, heirloom weaves, bespoke bridal trousseaus, and curated occasionwear rentals.";
+
   return (
     <footer className="bg-[var(--bg-cream)] hairline-t text-[var(--text-espresso)]">
       <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
@@ -13,26 +21,25 @@ export function SiteFooter() {
           {/* Brand Column */}
           <div className="md:col-span-5">
             <div className="mb-4">
-              <BrandLogo variant="footer" />
+              <BrandLogo variant="footer" logoUrl={brand?.logoUrl} />
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-[var(--text-umber)]">
-              Hand-embroidered Indian couture, heirloom weaves, bespoke bridal
-              trousseaus, and curated occasionwear rentals.
+              {tagline}
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-4 text-xs uppercase tracking-[0.16em]">
               <a
-                href={BOUTIQUE_WHATSAPP_BASE_URL}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rounded-full bg-[var(--accent-burgundy)] px-4 py-2 text-[#FAF7F2] hover:bg-[var(--accent-burgundy-hover)]"
               >
-                WhatsApp {BOUTIQUE_WHATSAPP_NUMBER}
+                WhatsApp {whatsappNumber}
               </a>
               <Link
                 href="/contact"
                 className="text-[var(--text-umber)] hover:text-[var(--text-espresso)]"
               >
-                @pitaarabypreet
+                {instagramHandle}
               </Link>
             </div>
           </div>

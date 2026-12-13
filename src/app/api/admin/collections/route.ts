@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   deleteCollectionById,
+  revalidateBoutiqueCache,
   upsertCollection,
 } from "@/lib/services/boutique.service";
 import type { Collection } from "@/types/boutique";
@@ -15,6 +16,7 @@ export async function POST(request: Request) {
       );
     }
     const saved = await upsertCollection(body);
+    revalidateBoutiqueCache();
     return NextResponse.json({ collection: saved });
   } catch (err) {
     console.error("[Admin Collections POST]", err);
@@ -36,6 +38,7 @@ export async function DELETE(request: Request) {
       );
     }
     await deleteCollectionById(id);
+    revalidateBoutiqueCache();
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("[Admin Collections DELETE]", err);

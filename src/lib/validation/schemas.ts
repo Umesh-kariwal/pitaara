@@ -98,11 +98,15 @@ export const homepageConfigSchema = z.object({
   heroCtaLabel: z.string().trim().min(2).max(40),
   brandIntroHeading: z.string().trim().min(4).max(140),
   brandIntroBody: z.string().trim().min(15).max(500),
+  showHiringSection: z.boolean().optional(),
+  hiringHeading: z.string().trim().max(120).optional(),
+  hiringSubheading: z.string().trim().max(260).optional(),
 });
 
 export const brandSettingsSchema = z.object({
   brandName: z.string().trim().min(2).max(80),
   tagline: z.string().trim().max(160),
+  logoUrl: z.string().trim().optional().or(z.literal("")),
   whatsappNumber: z.string().trim().min(8).max(24),
   instagramHandle: z.string().trim().min(2).max(60),
   email: z.string().trim().email("Enter a valid email address"),

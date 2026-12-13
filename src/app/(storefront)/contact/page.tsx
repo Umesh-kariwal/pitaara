@@ -4,7 +4,7 @@ import { AtelierVisitingCard } from "@/components/boutique/AtelierVisitingCard";
 import { ContactEnquiryForm } from "@/components/forms/ContactEnquiryForm";
 import { getBrandSettings } from "@/lib/services/boutique.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Contact & Studio Appointments",

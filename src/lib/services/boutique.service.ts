@@ -1,3 +1,4 @@
+import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import {
   MOCK_BRAND_SETTINGS,
   MOCK_CATEGORIES,
@@ -36,18 +37,29 @@ export interface ProductQueryFilters {
   includeDrafts?: boolean;
 }
 
-async function readAllProducts(): Promise<Product[]> {
-  if (await ensureNeonReady()) {
-    const sql = getSql();
-    if (sql) {
-      const rows = (await sql`SELECT data FROM products ORDER BY created_at DESC`) as Array<{
-        data: Product;
-      }>;
-      return rows.map((r) => r.data);
-    }
-  }
-  return MOCK_PRODUCTS;
+export function revalidateBoutiqueCache(): void {
+  revalidateTag("boutique-data");
+  revalidatePath("/", "layout");
+  revalidatePath("/shop");
+  revalidatePath("/contact");
 }
+
+const readAllProducts = unstable_cache(
+  async (): Promise<Product[]> => {
+    if (await ensureNeonReady()) {
+      const sql = getSql();
+      if (sql) {
+        const rows = (await sql`SELECT data FROM products ORDER BY created_at DESC`) as Array<{
+          data: Product;
+        }>;
+        return rows.map((r) => r.data);
+      }
+    }
+    return MOCK_PRODUCTS;
+  },
+  ["boutique-all-products"],
+  { revalidate: 300, tags: ["boutique-data"] }
+);
 
 export async function getPublishedProducts(
   filters: ProductQueryFilters = {}
@@ -193,17 +205,25 @@ export async function deleteProductById(id: string): Promise<void> {
   }
 }
 
-export async function getCategories(activeOnly = true): Promise<Category[]> {
-  let list = MOCK_CATEGORIES;
-  if (await ensureNeonReady()) {
-    const sql = getSql();
-    if (sql) {
-      const rows = (await sql`SELECT data FROM categories ORDER BY sort_order ASC`) as Array<{
-        data: Category;
-      }>;
-      list = rows.map((r) => r.data);
+const readAllCategories = unstable_cache(
+  async (): Promise<Category[]> => {
+    if (await ensureNeonReady()) {
+      const sql = getSql();
+      if (sql) {
+        const rows = (await sql`SELECT data FROM categories ORDER BY sort_order ASC`) as Array<{
+          data: Category;
+        }>;
+        return rows.map((r) => r.data);
+      }
     }
-  }
+    return MOCK_CATEGORIES;
+  },
+  ["boutique-all-categories"],
+  { revalidate: 300, tags: ["boutique-data"] }
+);
+
+export async function getCategories(activeOnly = true): Promise<Category[]> {
+  const list = await readAllCategories();
   const filtered = activeOnly ? list.filter((c) => c.isActive) : list;
   return [...filtered].sort((a, b) => a.displayOrder - b.displayOrder);
 }
@@ -233,19 +253,27 @@ export async function deleteCategoryById(id: string): Promise<void> {
   }
 }
 
+const readAllCollections = unstable_cache(
+  async (): Promise<Collection[]> => {
+    if (await ensureNeonReady()) {
+      const sql = getSql();
+      if (sql) {
+        const rows = (await sql`SELECT data FROM collections ORDER BY sort_order ASC`) as Array<{
+          data: Collection;
+        }>;
+        return rows.map((r) => r.data);
+      }
+    }
+    return MOCK_COLLECTIONS;
+  },
+  ["boutique-all-collections"],
+  { revalidate: 300, tags: ["boutique-data"] }
+);
+
 export async function getCollections(
   featuredOnly = false
 ): Promise<Collection[]> {
-  let list = MOCK_COLLECTIONS;
-  if (await ensureNeonReady()) {
-    const sql = getSql();
-    if (sql) {
-      const rows = (await sql`SELECT data FROM collections ORDER BY sort_order ASC`) as Array<{
-        data: Collection;
-      }>;
-      list = rows.map((r) => r.data);
-    }
-  }
+  const list = await readAllCollections();
   return featuredOnly ? list.filter((c) => c.isFeatured) : list;
 }
 
@@ -358,18 +386,22 @@ export async function updateEnquiryStatusById(
   }
 }
 
-export async function getHomepageConfig(): Promise<HomepageConfig> {
-  if (await ensureNeonReady()) {
-    const sql = getSql();
-    if (sql) {
-      const rows = (await sql`SELECT data FROM site_kv WHERE key = 'homepage_config' LIMIT 1`) as Array<{
-        data: HomepageConfig;
-      }>;
-      if (rows[0]?.data) return rows[0].data;
+export const getHomepageConfig = unstable_cache(
+  async (): Promise<HomepageConfig> => {
+    if (await ensureNeonReady()) {
+      const sql = getSql();
+      if (sql) {
+        const rows = (await sql`SELECT data FROM site_kv WHERE key = 'homepage_config' LIMIT 1`) as Array<{
+          data: HomepageConfig;
+        }>;
+        if (rows[0]?.data) return rows[0].data;
+      }
     }
-  }
-  return MOCK_HOMEPAGE_CONFIG;
-}
+    return MOCK_HOMEPAGE_CONFIG;
+  },
+  ["boutique-homepage-config"],
+  { revalidate: 300, tags: ["boutique-data"] }
+);
 
 export async function saveHomepageConfig(
   config: HomepageConfig
@@ -387,18 +419,22 @@ export async function saveHomepageConfig(
   return config;
 }
 
-export async function getBrandSettings(): Promise<BrandSettings> {
-  if (await ensureNeonReady()) {
-    const sql = getSql();
-    if (sql) {
-      const rows = (await sql`SELECT data FROM site_kv WHERE key = 'brand_settings' LIMIT 1`) as Array<{
-        data: BrandSettings;
-      }>;
-      if (rows[0]?.data) return rows[0].data;
+export const getBrandSettings = unstable_cache(
+  async (): Promise<BrandSettings> => {
+    if (await ensureNeonReady()) {
+      const sql = getSql();
+      if (sql) {
+        const rows = (await sql`SELECT data FROM site_kv WHERE key = 'brand_settings' LIMIT 1`) as Array<{
+          data: BrandSettings;
+        }>;
+        if (rows[0]?.data) return rows[0].data;
+      }
     }
-  }
-  return MOCK_BRAND_SETTINGS;
-}
+    return MOCK_BRAND_SETTINGS;
+  },
+  ["boutique-brand-settings"],
+  { revalidate: 300, tags: ["boutique-data"] }
+);
 
 export async function saveBrandSettings(
   settings: BrandSettings

@@ -19,12 +19,22 @@ export function ProductsManagerClient({
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  const PAGE_SIZE = 15;
+
+  const categoryNames = useMemo(
+    () => Array.from(new Set(products.map((p) => p.categoryName))).sort(),
+    [products]
+  );
 
   const filtered = useMemo(() => {
     return products.filter((p) => {
       if (statusFilter !== "all" && p.status !== statusFilter) return false;
+      if (categoryFilter !== "all" && p.categoryName !== categoryFilter) return false;
       if (search.trim()) {
         const q = search.trim().toLowerCase();
         return (
@@ -34,7 +44,14 @@ export function ProductsManagerClient({
       }
       return true;
     });
-  }, [products, search, statusFilter]);
+  }, [products, search, statusFilter, categoryFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedProducts = filtered.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE
+  );
 
   const toggleFeatured = async (id: string) => {
     const target = products.find((p) => p.id === id);
@@ -114,7 +131,10 @@ export function ProductsManagerClient({
             <button
               key={tab}
               type="button"
-              onClick={() => setStatusFilter(tab)}
+              onClick={() => {
+                setStatusFilter(tab);
+                setPage(1);
+              }}
               className={`border px-3.5 py-2 text-xs uppercase tracking-[0.14em] ${
                 statusFilter === tab
                   ? "border-[var(--accent-burgundy)] bg-[var(--accent-burgundy)] text-[#FAF7F2]"
@@ -127,9 +147,44 @@ export function ProductsManagerClient({
         </div>
       </div>
 
-      {/* Product List (Mobile-friendly cards) */}
+      {/* Category Filter Pills (Organizes 130+ Outfits Cleanly) */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <button
+          type="button"
+          onClick={() => {
+            setCategoryFilter("all");
+            setPage(1);
+          }}
+          className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs ${
+            categoryFilter === "all"
+              ? "border-[#241A15] bg-[#241A15] text-[#FAF7F2]"
+              : "border-[var(--border-hairline)] bg-[#FFFFFF] text-[var(--text-umber)]"
+          }`}
+        >
+          All Categories ({products.length})
+        </button>
+        {categoryNames.map((catName) => (
+          <button
+            key={catName}
+            type="button"
+            onClick={() => {
+              setCategoryFilter(catName);
+              setPage(1);
+            }}
+            className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs ${
+              categoryFilter === catName
+                ? "border-[var(--accent-burgundy)] bg-[var(--accent-burgundy)] text-[#FAF7F2]"
+                : "border-[var(--border-hairline)] bg-[#FFFFFF] text-[var(--text-umber)]"
+            }`}
+          >
+            {catName}
+          </button>
+        ))}
+      </div>
+
+      {/* Product List (Paginated 15 per page — No Infinite Scroll Mess) */}
       <div className="space-y-3">
-        {filtered.map((product) => {
+        {pagedProducts.map((product) => {
           const cover =
             product.images.find((i) => i.isCover) ?? product.images[0];
           return (
@@ -209,6 +264,33 @@ export function ProductsManagerClient({
           );
         })}
       </div>
+
+      {/* Clean Pagination Controls */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between border-t border-[var(--border-hairline)] pt-4 text-xs text-[var(--text-umber)]">
+          <span>
+            Page {safePage} of {totalPages} ({filtered.length} outfits)
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="rounded-full border border-[var(--border-hairline)] bg-[#FFFFFF] px-4 py-1.5 text-xs disabled:opacity-40"
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="rounded-full border border-[var(--border-hairline)] bg-[#FFFFFF] px-4 py-1.5 text-xs disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Confirmation Modal before Destructive Delete */}
       {deleteTarget && (

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, MessageCircle, Scissors, ShieldCheck, Sparkles } from "lucide-react";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 import { AtelierRail } from "@/components/boutique/AtelierRail";
 import {
   CategoryFeatureTriptych,
@@ -16,16 +16,18 @@ import { ShopTheLookStage } from "@/components/boutique/ShopTheLookStage";
 import { ProductCard } from "@/components/ui/ProductCard";
 import {
   getCategories,
+  getHomepageConfig,
   getPublishedProducts,
   getRentalItems,
 } from "@/lib/services/boutique.service";
 import { formatInr } from "@/lib/utils/format";
 
 export default async function HomePage() {
-  const [categories, products, rentals] = await Promise.all([
+  const [categories, products, rentals, homepageConfig] = await Promise.all([
     getCategories(true),
     getPublishedProducts({ sort: "featured" }),
     getRentalItems(),
+    getHomepageConfig(),
   ]);
 
   const newArrivals = products.filter((p) => p.isNewArrival).slice(0, 8);
@@ -169,7 +171,12 @@ export default async function HomePage() {
       {/* 6. WHY CHOOSE PITAARA + CLIENT REVIEWS + WE ARE HIRING + #PitaaraByPreetStyle */}
       <WhyChoosePitaara />
       <ClientLoveSection />
-      <WeAreHiringSection />
+      {homepageConfig.showHiringSection !== false && (
+        <WeAreHiringSection
+          heading={homepageConfig.hiringHeading}
+          subheading={homepageConfig.hiringSubheading}
+        />
+      )}
       <PitaaraStyleGallery />
 
       {/* 5. BESPOKE & RENTALS — VISUAL 2-CARD SHOWCASE */}

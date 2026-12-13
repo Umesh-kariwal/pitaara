@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check } from "lucide-react";
+import { Check, ImagePlus } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { brandSettingsSchema } from "@/lib/validation/schemas";
 import type { BrandSettings } from "@/types/boutique";
 import type { z } from "zod";
@@ -19,6 +20,8 @@ export function BrandSettingsClient({
   const router = useRouter();
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [logoUrl, setLogoUrl] = useState<string>(initialSettings.logoUrl ?? "");
+  const [uploadingLogo, setUploadingLogo] = useState(false);
 
   const {
     register,
@@ -44,6 +47,7 @@ export function BrandSettingsClient({
       const payload: BrandSettings = {
         ...initialSettings,
         ...values,
+        logoUrl: logoUrl || undefined,
         whatsappUrl: `https://wa.me/${values.whatsappNumber.replace(/[^0-9]/g, "")}`,
         instagramUrl: `https://instagram.com/${values.instagramHandle.replace(/^@/, "")}`,
       };
@@ -86,6 +90,58 @@ export function BrandSettingsClient({
         onSubmit={handleSubmit(onSubmit)}
         className="space-y-5 border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5 sm:p-7"
       >
+        {/* Custom Brand Logo Upload */}
+        <div className="flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs uppercase tracking-[0.15em] text-[var(--text-umber)]">
+              Brand Logo (Header, Footer &amp; Visiting Card)
+            </p>
+            <div className="mt-2">
+              <BrandLogo variant="header" logoUrl={logoUrl || undefined} />
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[#FFFFFF] px-4 py-2 text-xs text-[var(--text-espresso)] hover:border-[var(--accent-burgundy)]">
+              <ImagePlus className="h-3.5 w-3.5" />
+              {uploadingLogo ? "Uploading..." : "Upload Custom Logo"}
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  setUploadingLogo(true);
+                  try {
+                    const form = new FormData();
+                    form.append("file", file);
+                    form.append("folder", "pitaara/brand");
+                    const r = await fetch("/api/upload", {
+                      method: "POST",
+                      body: form,
+                    });
+                    if (r.ok) {
+                      const d = (await r.json()) as { url?: string };
+                      if (d.url) setLogoUrl(d.url);
+                    }
+                  } finally {
+                    setUploadingLogo(false);
+                  }
+                }}
+              />
+            </label>
+            {logoUrl && (
+              <button
+                type="button"
+                onClick={() => setLogoUrl("")}
+                className="rounded-full border border-[var(--border-hairline)] px-3.5 py-2 text-xs text-[var(--text-muted)] hover:text-[var(--accent-burgundy)]"
+              >
+                Reset Default
+              </button>
+            )}
+          </div>
+        </div>
+
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-xs uppercase tracking-[0.15em] text-[var(--text-umber)]">

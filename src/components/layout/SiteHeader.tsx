@@ -29,7 +29,7 @@ const NAV_LINKS = [
   { href: "/contact", label: "Contact" },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ logoUrl }: { logoUrl?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -142,6 +142,7 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  prefetch={true}
                   className={`rounded-full px-3.5 py-1.5 text-xs uppercase tracking-[0.16em] transition-colors ${
                     active
                       ? "bg-[var(--bg-cream)] text-[var(--accent-burgundy)] font-medium"
@@ -157,10 +158,11 @@ export function SiteHeader() {
           {/* Centered Bespoke Brand Logo (7 quick taps -> Private Owner Studio) */}
           <Link
             href="/"
+            prefetch={true}
             onClick={handleSecretLogoTap}
             aria-label="PITAARA by PREET Home"
           >
-            <BrandLogo variant="header" />
+            <BrandLogo variant="header" logoUrl={logoUrl} />
           </Link>
 
           {/* Right nav links + WhatsApp CTA on desktop */}
@@ -171,6 +173,7 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  prefetch={true}
                   className={`rounded-full px-3.5 py-1.5 text-xs uppercase tracking-[0.16em] transition-colors ${
                     active
                       ? "bg-[var(--bg-cream)] text-[var(--accent-burgundy)] font-medium"

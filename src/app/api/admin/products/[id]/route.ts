@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
-import { deleteProductById } from "@/lib/services/boutique.service";
+import {
+  deleteProductById,
+  revalidateBoutiqueCache,
+} from "@/lib/services/boutique.service";
 
 export async function DELETE(
   _request: Request,
@@ -8,6 +11,7 @@ export async function DELETE(
   try {
     const { id } = await context.params;
     await deleteProductById(id);
+    revalidateBoutiqueCache();
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("[Admin Product DELETE]", err);

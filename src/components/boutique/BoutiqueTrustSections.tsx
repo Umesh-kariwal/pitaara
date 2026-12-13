@@ -318,7 +318,13 @@ const HIRING_ROLES = [
   "Jewellery & Styling",
 ];
 
-export function WeAreHiringSection() {
+export function WeAreHiringSection({
+  heading = "We Are Hiring — Join Our Atelier",
+  subheading = "Be a part of PITAARA by PREET in Udaipur. Whether you craft couture stitches, handmade potli pouches, or style clients, we'd love to meet you.",
+}: {
+  heading?: string;
+  subheading?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -363,12 +369,10 @@ export function WeAreHiringSection() {
               Learn • Create • Earn With Preet
             </p>
             <h2 className="font-editorial text-3xl text-[var(--text-espresso)] sm:text-4xl">
-              We Are Hiring — Join Our Atelier
+              {heading}
             </h2>
             <p className="mt-2 max-w-xl text-xs leading-relaxed text-[var(--text-umber)] sm:text-sm">
-              Be a part of PITAARA by PREET in Udaipur. Whether you craft
-              couture stitches, handmade potli pouches, or style clients,
-              we&apos;d love to meet you.
+              {subheading}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               {HIRING_ROLES.map((r) => (

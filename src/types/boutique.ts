@@ -120,11 +120,15 @@ export interface HomepageConfig {
   craftsmanshipTitle: string;
   craftsmanshipBody: string;
   craftsmanshipImage: string;
+  showHiringSection?: boolean;
+  hiringHeading?: string;
+  hiringSubheading?: string;
 }
 
 export interface BrandSettings {
   brandName: string;
   tagline: string;
+  logoUrl?: string;
   whatsappNumber: string;
   whatsappUrl: string;
   instagramHandle: string;

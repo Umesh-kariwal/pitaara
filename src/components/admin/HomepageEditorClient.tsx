@@ -36,10 +36,17 @@ export function HomepageEditorClient({
       heroCtaLabel: initialConfig.heroCtaLabel,
       brandIntroHeading: initialConfig.brandIntroHeading,
       brandIntroBody: initialConfig.brandIntroBody,
+      showHiringSection: initialConfig.showHiringSection ?? true,
+      hiringHeading:
+        initialConfig.hiringHeading ?? "We Are Hiring — Join Our Atelier",
+      hiringSubheading:
+        initialConfig.hiringSubheading ??
+        "Be a part of PITAARA by PREET in Udaipur. Whether you craft couture stitches, handmade potli pouches, or style clients, we'd love to meet you.",
     },
   });
 
   const showAnnouncement = watch("showAnnouncement");
+  const showHiringSection = watch("showHiringSection") ?? true;
 
   const onSubmit = async (values: HomepageFormValues) => {
     const res = await fetch("/api/admin/homepage", {
@@ -167,6 +174,42 @@ export function HomepageEditorClient({
             <textarea
               rows={3}
               {...register("brandIntroBody")}
+              className="w-full border border-[var(--border-hairline)] bg-[var(--bg-ivory)] px-3.5 py-2.5 text-sm focus:border-[var(--accent-burgundy)] focus:outline-none"
+            />
+          </div>
+        </section>
+
+        {/* We Are Hiring Section Controls */}
+        <section className="border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-editorial text-2xl">We Are Hiring Section</h2>
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs uppercase tracking-[0.14em] text-[var(--text-umber)]">
+              <input
+                type="checkbox"
+                checked={showHiringSection}
+                onChange={(e) => setValue("showHiringSection", e.target.checked)}
+                className="h-4 w-4 accent-[var(--accent-burgundy)]"
+              />
+              Show on Homepage
+            </label>
+          </div>
+          <div>
+            <label className="mb-1 block text-xs uppercase tracking-[0.15em] text-[var(--text-umber)]">
+              Hiring Heading
+            </label>
+            <input
+              type="text"
+              {...register("hiringHeading")}
+              className="w-full border border-[var(--border-hairline)] bg-[var(--bg-ivory)] px-3.5 py-2.5 text-sm focus:border-[var(--accent-burgundy)] focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs uppercase tracking-[0.15em] text-[var(--text-umber)]">
+              Hiring Description
+            </label>
+            <textarea
+              rows={2}
+              {...register("hiringSubheading")}
               className="w-full border border-[var(--border-hairline)] bg-[var(--bg-ivory)] px-3.5 py-2.5 text-sm focus:border-[var(--accent-burgundy)] focus:outline-none"
             />
           </div>

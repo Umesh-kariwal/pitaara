@@ -283,27 +283,38 @@ export function AtelierVisitingCard({ brand }: AtelierVisitingCardProps) {
             <div className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#A68952]/55" />
             <div className="pointer-events-none absolute inset-4 rounded-lg border border-[#5E1D28]/15" />
 
-            {/* Exact PITAARA Burgundy Arch Logo Badge */}
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#5E1D28] shadow-md">
-              <svg
-                viewBox="0 0 40 40"
-                className="h-7 w-7"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M10 33V17a10 10 0 0 1 20 0v16"
-                  stroke="#E6D5B8"
-                  strokeWidth="1.6"
+      {/* Exact PITAARA Burgundy Arch Logo Badge (or Custom Uploaded Logo) */}
+            {brand.logoUrl ? (
+              <div className="mb-3 h-12 w-12 overflow-hidden rounded-xl shadow-md">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={brand.logoUrl}
+                  alt={brand.brandName}
+                  className="h-full w-full object-cover"
                 />
-                <path
-                  d="M17 28V15h4.5a4 4 0 0 1 0 8H17"
-                  stroke="#FAF7F2"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </div>
+              </div>
+            ) : (
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#5E1D28] shadow-md">
+                <svg
+                  viewBox="0 0 40 40"
+                  className="h-7 w-7"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M10 33V17a10 10 0 0 1 20 0v16"
+                    stroke="#E6D5B8"
+                    strokeWidth="1.6"
+                  />
+                  <path
+                    d="M17 28V15h4.5a4 4 0 0 1 0 8H17"
+                    stroke="#FAF7F2"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
+            )}
 
             <p className="font-editorial text-3xl font-semibold tracking-[0.24em] text-[#241A15]">
               PITAARA
